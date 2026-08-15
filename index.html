@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calcolatore RAL → Netto — Jet HR</title>
+<meta name="description" content="Calcola il tuo stipendio netto annuo e mensile a partire dalla RAL: contributi, IRPEF, detrazioni e addizionali, voce per voce. Strumento Jet HR, anno d'imposta 2026.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='9' fill='%2316180F'/%3E%3Ctext x='17' y='23.5' font-family='Arial, Helvetica, sans-serif' font-weight='800' font-size='19' fill='%23C6E85A' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     TOKEN — da jet-hr-design-system.md §2, §3, §4, §5, §8
+     ============================================================ */
+  :root {
+    --ink: #16180F;
+    --sabbia: #F1F3EE;
+    --superficie: #FFFFFF;
+    --lime: #C6E85A;
+    --verde: #94C860;
+
+    --testo-2: #3D4238;
+    --testo-3: #5C6157;
+    --testo-4: #8A9083;
+    --bordo: #E3E5DE;
+    --bordo-forte: #C9CDC3;
+    --divisore: #EDEFE9;
+    --header-bg: #F7F8F5;
+
+    --ink-testo: #FFFFFF;
+    --ink-testo-2: #A8AE9F;
+    --ink-testo-3: #7A8071;
+    --ink-divisore: #33372D;
+    --ink-bordo: #4A4E44;
+    --ink-elevato: #2F3A22;
+
+    --lime-10: #EDF5D4;
+    --lime-testo: #41501C;
+
+    --radius-input: 12px;
+    --radius-card: 20px;
+    --radius-section: 28px;
+    --radius-pill: 999px;
+
+    --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+    --space-5: 20px; --space-6: 24px; --space-7: 32px; --space-8: 40px;
+    --space-9: 48px; --space-10: 64px; --space-11: 72px; --space-12: 96px;
+
+    --container-max: 1240px;
+    --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* ============================================================
+     RESET & BASE
+     ============================================================ */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--sabbia);
+    color: var(--ink);
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.6;
+  }
+  img, svg { display: block; max-width: 100%; }
+  h1, h2, h3, p, ul, fieldset { margin: 0; padding: 0; }
+  ul { list-style: none; }
+  fieldset { border: none; }
+  button { font-family: inherit; cursor: pointer; }
+  input, select, button { font: inherit; color: inherit; }
+  a { color: inherit; }
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+
+  .skip-link {
+    position: absolute; left: var(--space-4); top: -60px;
+    background: var(--ink); color: #fff; padding: 12px 20px;
+    border-radius: var(--radius-input); z-index: 100;
+    transition: top 0.2s var(--ease-soft);
+  }
+  .skip-link:focus { top: var(--space-4); }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .container {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: 0 var(--space-5);
+  }
+  @media (min-width: 720px) {
+    .container { padding: 0 var(--space-8); }
+  }
+
+  /* ============================================================
+     TIPOGRAFIA — §3 design system
+     ============================================================ */
+  .display {
+    font-size: clamp(2.2rem, 5.2vw + 1rem, 4rem);
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+  }
+  .h1-scura {
+    font-size: clamp(1.9rem, 4vw + 1rem, 2.875rem);
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+  }
+  .h3-blocco {
+    font-size: clamp(1.35rem, 2vw + 1rem, 1.65rem);
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .corpo-grande { font-size: 1.1875rem; line-height: 1.55; font-weight: 400; }
+  .corpo { font-size: 1.0625rem; line-height: 1.6; font-weight: 400; }
+  .label-form { font-size: 0.9rem; line-height: 1.4; font-weight: 600; }
+  .caption { font-size: 0.8125rem; line-height: 1.45; font-weight: 500; }
+  .pill-label { font-size: 0.8125rem; line-height: 1; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+
+  /* ============================================================
+     NAV — §6 Navigazione
+     ============================================================ */
+  .nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--bordo);
+    min-height: 76px;
+  }
+  .nav-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 76px;
+  }
+  .brand { display: flex; align-items: center; gap: var(--space-3); text-decoration: none; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .brand-mark span { color: var(--lime); font-weight: 800; font-size: 18px; }
+  .brand-word { font-size: 1.4375rem; font-weight: 800; letter-spacing: -0.045em; color: var(--ink); }
+  .brand-divider {
+    width: 1px; height: 22px; background: var(--bordo-forte);
+    display: none;
+  }
+  .brand-sub { color: var(--testo-3); font-weight: 500; font-size: 0.9375rem; display: none; }
+  @media (min-width: 560px) {
+    .brand-divider, .brand-sub { display: block; }
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: var(--space-2);
+    border-radius: var(--radius-input);
+    font-weight: 700;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: opacity 0.2s var(--ease-soft), border-color 0.2s var(--ease-soft), transform 0.15s var(--ease-soft), background-color 0.2s var(--ease-soft);
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primario {
+    background: var(--ink); color: #fff;
+    padding: 16px 28px; font-size: 1.0625rem;
+  }
+  .btn-primario:hover { opacity: 0.85; }
+  .btn-secondario {
+    background: #fff; color: var(--ink);
+    border-color: var(--bordo-forte);
+    padding: 12px 22px; font-size: 0.9375rem;
+  }
+  .btn-secondario:hover { border-color: var(--ink); }
+  .btn-full { width: 100%; }
+  @media (min-width: 640px) {
+    .btn-full { width: auto; }
+  }
+
+  /* ============================================================
+     PILL / TAG — §6
+     ============================================================ */
+  .pill-outline {
+    display: inline-flex; align-items: center;
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius-pill);
+    padding: 9px 20px;
+  }
+  .tag-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .tag-lime {
+    background: var(--lime-10); color: var(--lime-testo);
+    border-radius: var(--radius-pill);
+    padding: 10px 18px;
+    font-size: 0.875rem; font-weight: 600;
+  }
+
+  /* ============================================================
+     HERO
+     ============================================================ */
+  .hero { padding: var(--space-10) 0 var(--space-8); }
+  .hero-head { max-width: 46rem; }
+  .hero-head .pill-outline { margin-bottom: var(--space-5); }
+  .hero-head h1 { margin: var(--space-5) 0 var(--space-5); }
+  .hero-head .corpo-grande { color: var(--testo-3); max-width: 42ch; }
+  .hero-tags { margin-top: var(--space-7); }
+
+  /* ============================================================
+     FORM CARD — §6 Input, Segmented
+     ============================================================ */
+  .card {
+    background: var(--superficie);
+    border: 1px solid var(--bordo);
+    border-radius: var(--radius-card);
+    padding: var(--space-6);
+  }
+  @media (min-width: 720px) {
+    .card { padding: var(--space-7); }
+  }
+
+  .form-section { padding: var(--space-8) 0; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+  @media (min-width: 720px) {
+    .form-grid { grid-template-columns: 1fr 1fr; }
+    .form-grid .span-2 { grid-column: 1 / -1; }
+  }
+
+  .field { display: flex; flex-direction: column; gap: 9px; }
+  .field label.label-form { color: var(--testo-3); }
+  .field-help { color: var(--testo-4); font-size: 0.8125rem; margin-top: 2px; }
+
+  .input-currency {
+    display: flex; align-items: center; gap: 8px;
+    border: 1px solid var(--bordo-forte);
+    border-radius: var(--radius-input);
+    padding: 14px 18px;
+    background: #fff;
+    transition: border-color 0.2s var(--ease-soft), box-shadow 0.2s var(--ease-soft);
+  }
+  .input-currency:focus-within {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgba(22, 24, 15, 0.08);
+  }
+  .input-currency .prefix, .input-currency .suffix {
+    font-size: 1.25rem; font-weight: 600; color: var(--testo-4);
+    flex-shrink: 0;
+  }
+  .input-currency input {
+    border: none; outline: none; width: 100%;
+    font-size: 1.375rem; font-weight: 700; letter-spacing: -0.02em;
+    background: transparent;
+    min-width: 0;
+  }
+  .input-currency input::-webkit-outer-spin-button,
+  .input-currency input::-webkit-inner-spin-button { margin-left: 8px; }
+
+  select.select-field {
+    border: 1px solid var(--bordo-forte);
+    border-radius: var(--radius-input);
+    padding: 14px 18px;
+    background: #fff url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="14" height="9" viewBox="0 0 14 9"%3E%3Cpath d="M1 1L7 7L13 1" stroke="%235C6157" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/%3E%3C/svg%3E') no-repeat right 18px center;
+    appearance: none;
+    font-size: 1.0625rem; font-weight: 600;
+    width: 100%;
+    transition: border-color 0.2s var(--ease-soft), box-shadow 0.2s var(--ease-soft);
+  }
+  select.select-field:focus-visible {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgba(22, 24, 15, 0.08);
+  }
+
+  .segmented { display: flex; flex-wrap: wrap; gap: 10px; }
+  .segmented-input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+  .segmented-option {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #fff; border: 1px solid var(--bordo-forte); color: var(--ink);
+    border-radius: 10px; padding: 12px 24px;
+    font-size: 1rem; font-weight: 700;
+    cursor: pointer; user-select: none;
+    transition: background-color 0.2s var(--ease-soft), color 0.2s var(--ease-soft), border-color 0.2s var(--ease-soft), transform 0.15s var(--ease-soft);
+    flex: 1 1 auto;
+    text-align: center;
+  }
+  .segmented-option:hover { border-color: var(--ink); }
+  .segmented-option:active { transform: scale(0.98); }
+  .segmented-input:checked + .segmented-option {
+    background: var(--ink); color: #fff; border-color: var(--ink);
+  }
+  .segmented-input:focus-visible + .segmented-option {
+    outline: 2px solid var(--ink); outline-offset: 2px;
+  }
+
+  .form-actions {
+    display: flex; justify-content: flex-end;
+    margin-top: var(--space-7);
+  }
+
+  .stale-notice {
+    display: none;
+    align-items: center; gap: 10px;
+    background: #fff; border: 1px solid var(--bordo-forte);
+    border-radius: var(--radius-input);
+    padding: 12px 18px;
+    color: var(--testo-3); font-size: 0.875rem; font-weight: 500;
+    margin-bottom: var(--space-5);
+  }
+  .stale-notice.is-visible { display: flex; }
+  .stale-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--lime-testo); flex-shrink: 0;
+  }
+
+  /* ============================================================
+     RISULTATI
+     ============================================================ */
+  .results-section { padding: 0 0 var(--space-10); }
+
+  .empty-state {
+    text-align: center;
+    padding: var(--space-9) var(--space-6);
+    color: var(--testo-3);
+  }
+  .empty-state .empty-mark {
+    width: 48px; height: 48px; border-radius: 50%;
+    border: 1.5px solid var(--bordo-forte);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto var(--space-5);
+  }
+  .empty-state p { max-width: 40ch; margin: 0 auto; }
+
+  .result-fade {
+    opacity: 0; transform: translateY(14px);
+    transition: opacity 0.5s var(--ease-soft), transform 0.5s var(--ease-soft);
+  }
+  .result-fade.is-in { opacity: 1; transform: translateY(0); }
+
+  .dark-block {
+    background: var(--ink);
+    border-radius: var(--radius-section);
+    padding: var(--space-8) var(--space-6);
+    color: var(--ink-testo);
+  }
+  @media (min-width: 720px) {
+    .dark-block { padding: var(--space-9) var(--space-9); }
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-7);
+  }
+  @media (min-width: 640px) {
+    .stat-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .stat-label {
+    text-transform: uppercase; letter-spacing: 0.1em;
+    font-size: 0.8125rem; font-weight: 700;
+    color: var(--ink-testo-3);
+    margin-bottom: var(--space-3);
+  }
+  .stat-value {
+    font-size: clamp(2rem, 3.6vw + 1rem, 2.875rem);
+    font-weight: 800; letter-spacing: -0.03em;
+    color: var(--ink-testo);
+  }
+  .stat-value.is-lime { color: var(--lime); }
+  .stat-caption { margin-top: var(--space-3); color: var(--ink-testo-2); font-size: 0.9375rem; }
+
+  .stat-meta-row {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: var(--space-5);
+    margin-top: var(--space-8);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--ink-divisore);
+  }
+  .stat-meta dt {
+    font-size: 0.8125rem; color: var(--ink-testo-3); font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  .stat-meta dd {
+    margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--ink-testo);
+  }
+
+  .table-card {
+    margin-top: var(--space-6);
+    background: var(--superficie);
+    border: 1px solid var(--bordo);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+  .cascata-table { width: 100%; border-collapse: collapse; }
+  .cascata-table thead th {
+    background: var(--header-bg);
+    text-align: left;
+    font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--testo-3);
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--bordo);
+  }
+  .cascata-table thead th:last-child { text-align: right; }
+  .cascata-table td {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--divisore);
+    vertical-align: top;
+  }
+  .cascata-table tr:last-child td { border-bottom: none; }
+  .cascata-table td:first-child { font-weight: 600; }
+  .cascata-table td:last-child {
+    text-align: right; font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .riga-desc { display: block; font-size: 0.8125rem; font-weight: 400; color: var(--testo-4); margin-top: 3px; }
+  .riga-subtotale td { background: var(--header-bg); font-weight: 700; }
+  .riga-subtotale td:first-child { font-weight: 700; }
+  .riga-netto td { background: var(--lime-10); font-weight: 800; }
+  .riga-netto td:first-child { color: var(--lime-testo); font-weight: 800; }
+  .riga-netto td:last-child { color: var(--lime-testo); font-size: 1.125rem; }
+
+  @media (max-width: 560px) {
+    .cascata-table thead { display: none; }
+    .cascata-table, .cascata-table tbody, .cascata-table tr, .cascata-table td { display: block; width: 100%; }
+    .cascata-table tr { padding: 14px 20px; border-bottom: 1px solid var(--divisore); }
+    .cascata-table td { padding: 2px 0; border-bottom: none; }
+    .cascata-table td:last-child { text-align: left; margin-top: 4px; }
+    .riga-subtotale, .riga-netto { padding: 14px 20px; }
+  }
+
+  /* ============================================================
+     DISCLAIMER / ASSUNZIONI
+     ============================================================ */
+  .disclaimer-strip {
+    margin-top: var(--space-6);
+    padding: var(--space-5) var(--space-6);
+    border: 1px solid var(--bordo);
+    border-radius: var(--radius-card);
+    background: var(--superficie);
+    color: var(--testo-3);
+    font-size: 0.9375rem;
+  }
+  .disclaimer-strip a { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+  /* ============================================================
+     FOOTER — §6
+     ============================================================ */
+  .site-footer { padding: 0 0 var(--space-10); }
+  .footer-block {
+    background: var(--ink); border-radius: var(--radius-section);
+    padding: var(--space-8) var(--space-6);
+    color: var(--ink-testo-2);
+  }
+  @media (min-width: 720px) {
+    .footer-block { padding: var(--space-9) var(--space-9); }
+  }
+  .footer-grid {
+    display: grid; gap: var(--space-8);
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 720px) {
+    .footer-grid { grid-template-columns: 1.4fr 1fr 1fr; }
+  }
+  .footer-brand .brand-word { color: #fff; }
+  .footer-brand .brand-mark { background: #fff; }
+  .footer-brand .brand-mark span { color: var(--ink); }
+  .footer-claim { margin-top: var(--space-4); color: var(--ink-testo-2); font-size: 1rem; max-width: 32ch; }
+  .footer-col h2 {
+    font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--ink-testo-3);
+    margin-bottom: var(--space-4);
+  }
+  .footer-col ul { display: flex; flex-direction: column; gap: var(--space-3); }
+  .footer-col a { color: var(--ink-testo-2); text-decoration: none; font-size: 1rem; }
+  .footer-col a:hover { color: #fff; }
+  .footer-legal {
+    margin-top: var(--space-8); padding-top: var(--space-6);
+    border-top: 1px solid var(--ink-divisore);
+    color: var(--ink-testo-3); font-size: 0.875rem;
+    display: flex; flex-wrap: wrap; gap: var(--space-4); justify-content: space-between;
+  }
+
+  /* ============================================================
+     ACCESSIBILITÀ — riduzione motion
+     ============================================================ */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#contenuto-principale">Salta al contenuto principale</a>
+
+<nav class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="#top" aria-label="Jet HR — torna in cima alla pagina">
+      <span class="brand-mark" aria-hidden="true"><span>J</span></span>
+      <span class="brand-word">Jet HR</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-sub">Calcolatore netto</span>
+    </a>
+    <a class="btn btn-secondario" href="https://jethr.com" target="_blank" rel="noopener">jethr.com ↗</a>
+  </div>
+</nav>
+
+<main id="contenuto-principale">
+
+  <header class="hero" id="top">
+    <div class="container hero-head">
+      <span class="pill-outline pill-label">Calcolatore</span>
+      <h1 class="display">Scopri il tuo netto reale dalla RAL.</h1>
+      <p class="corpo-grande">Inserisci la tua Retribuzione Annua Lorda e i parametri del contratto: vedrai il netto annuo, il netto mensile e ogni singola trattenuta, voce per voce.</p>
+      <ul class="tag-row hero-tags" aria-label="Assunzioni del caso standard">
+        <li class="tag-lime">Tempo indeterminato</li>
+        <li class="tag-lime">Anno intero</li>
+        <li class="tag-lime">Nessun carico di famiglia</li>
+        <li class="tag-lime">Anno d'imposta 2026</li>
+      </ul>
+    </div>
+  </header>
+
+  <section class="form-section">
+    <div class="container">
+      <form id="calc-form" class="card" novalidate>
+        <div class="form-grid">
+
+          <div class="field span-2">
+            <label class="label-form" for="ral">RAL — Retribuzione Annua Lorda</label>
+            <div class="input-currency">
+              <span class="prefix" aria-hidden="true">€</span>
+              <input
+                type="number"
+                id="ral"
+                name="ral"
+                inputmode="numeric"
+                required
+                min="1"
+                max="2000000"
+                step="1"
+                value="30000"
+                aria-describedby="ral-help">
+            </div>
+            <span class="field-help" id="ral-help">Lo stipendio lordo annuo indicato nel contratto, prima di contributi e imposte.</span>
+          </div>
+
+          <fieldset class="field">
+            <legend class="label-form">Mensilità</legend>
+            <div class="segmented" role="radiogroup" aria-label="Numero di mensilità">
+              <input class="segmented-input" type="radio" name="mensilita" id="mens-12" value="12">
+              <label class="segmented-option" for="mens-12">12</label>
+              <input class="segmented-input" type="radio" name="mensilita" id="mens-13" value="13" checked>
+              <label class="segmented-option" for="mens-13">13</label>
+              <input class="segmented-input" type="radio" name="mensilita" id="mens-14" value="14">
+              <label class="segmented-option" for="mens-14">14</label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend class="label-form">Tipo di contratto</legend>
+            <div class="segmented" role="radiogroup" aria-label="Tipo di contratto">
+              <input class="segmented-input" type="radio" name="tipoContratto" id="contr-privato" value="privato" checked>
+              <label class="segmented-option" for="contr-privato">Privato</label>
+              <input class="segmented-input" type="radio" name="tipoContratto" id="contr-pubblico" value="pubblico">
+              <label class="segmented-option" for="contr-pubblico">Pubblico</label>
+              <input class="segmented-input" type="radio" name="tipoContratto" id="contr-apprendista" value="apprendista">
+              <label class="segmented-option" for="contr-apprendista">Apprendistato</label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label class="label-form" for="regione">Regione di residenza</label>
+            <select class="select-field" id="regione" name="regione">
+              <option value="Lombardia" selected>Lombardia</option>
+              <option value="Lazio">Lazio</option>
+              <option value="Campania">Campania</option>
+              <option value="Veneto">Veneto</option>
+              <option value="Emilia-Romagna">Emilia-Romagna</option>
+              <option value="Piemonte">Piemonte</option>
+            </select>
+            <span class="field-help">Determina l'aliquota di addizionale regionale IRPEF applicata.</span>
+          </div>
+
+          <div class="field">
+            <label class="label-form" for="comuneAliquota">Addizionale comunale</label>
+            <div class="input-currency">
+              <input
+                type="number"
+                id="comuneAliquota"
+                name="comuneAliquota"
+                inputmode="decimal"
+                min="0"
+                max="5"
+                step="0.01"
+                value="0.8"
+                aria-describedby="comune-help">
+              <span class="suffix" aria-hidden="true">%</span>
+            </div>
+            <span class="field-help" id="comune-help">Preset: Milano (0,8%). Modificala per il tuo comune di residenza.</span>
+          </div>
+
+          <div class="field">
+            <label class="label-form" for="comuneEsenzione">Soglia esenzione comunale</label>
+            <div class="input-currency">
+              <span class="prefix" aria-hidden="true">€</span>
+              <input
+                type="number"
+                id="comuneEsenzione"
+                name="comuneEsenzione"
+                inputmode="numeric"
+                min="0"
+                max="200000"
+                step="500"
+                value="23000">
+            </div>
+            <span class="field-help">Sotto questa soglia l'addizionale comunale non è dovuta (0,8% / 23.000€ = preset Milano).</span>
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primario btn-full">Calcola il tuo netto</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="results-section" aria-live="polite" aria-atomic="true">
+    <div class="container">
+
+      <div class="stale-notice" id="stale-notice" role="status">
+        <span class="stale-dot" aria-hidden="true"></span>
+        <span>Hai modificato i parametri: premi "Calcola il tuo netto" per aggiornare i risultati.</span>
+      </div>
+
+      <div id="results-mount">
+        <div class="card empty-state">
+          <div class="empty-mark" aria-hidden="true">€</div>
+          <p class="corpo">Inserisci i tuoi dati e premi <strong>"Calcola il tuo netto"</strong> per vedere il netto annuo, il netto mensile e il dettaglio di ogni trattenuta.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="disclaimer-strip">
+        Stima su un caso standard (tempo indeterminato, anno intero, nessun carico di famiglia, anno d'imposta 2026). Non sostituisce il cedolino né una consulenza professionale.
+        <a href="docs/RICERCA-NORMATIVA.md">Guarda fonti e assunzioni →</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-block">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="Jet HR — torna in cima alla pagina">
+            <span class="brand-mark" aria-hidden="true"><span>J</span></span>
+            <span class="brand-word">Jet HR</span>
+          </a>
+          <p class="footer-claim">Digitalizza tutte le attività amministrative che fanno perdere tempo.</p>
+        </div>
+        <div class="footer-col">
+          <h2>Progetto</h2>
+          <ul>
+            <li><a href="https://github.com/" id="footer-repo-link">Repository GitHub</a></li>
+            <li><a href="README.md">Come funziona il calcolo</a></li>
+            <li><a href="docs/RICERCA-NORMATIVA.md">Fonti normative</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Jet HR</h2>
+          <ul>
+            <li><a href="https://jethr.com" target="_blank" rel="noopener">Sito ufficiale</a></li>
+            <li><a href="https://jethr.com" target="_blank" rel="noopener">Richiedi una demo</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <span>© 2026 Jet HR — prototipo dimostrativo, non un prodotto ufficiale.</span>
+        <span>Calcolo aggiornato all'anno d'imposta 2026.</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module">
+/* ================================================================
+   RAL → NETTO — motore di calcolo, anno d'imposta 2026
+   Ogni costante riporta la fonte normativa. Fonte primaria completa
+   e cross-check: RICERCA-NORMATIVA.md nel repository.
+   ================================================================ */
+
+/* ----------------------------------------------------------------
+   1. DATI — RULES_2026 (nessun numero magico nella logica sotto)
+   ---------------------------------------------------------------- */
+const RULES_2026 = {
+  anno: 2026,
+
+  // §3 RICERCA-NORMATIVA — aliquota IVS a carico dipendente (L. 335/1995).
+  // Il 9,19% è verificato su fonte primaria INPS; pubblico/apprendistato sono
+  // valori di riferimento comparativo (STACK-TECNOLOGICO.md §1a), dichiarati
+  // come tali nel disclaimer.
+  contributi: {
+    privato: 0.0919,
+    pubblico: 0.0880,
+    apprendista: 0.0584,
+  },
+
+  // §5 RICERCA-NORMATIVA — L. 199/2025 (Legge di Bilancio 2026): scaglioni
+  // IRPEF strutturali a 3 fasce, seconda aliquota 33% dal 2026.
+  irpef: [
+    { fino: 28000, aliquota: 0.23 },
+    { fino: 50000, aliquota: 0.33 },
+    { fino: Infinity, aliquota: 0.43 },
+  ],
+
+  // §9a RICERCA-NORMATIVA — addizionale regionale IRPEF, set curato di 6
+  // regioni (Lombardia + 5 principali). Due forme normative diverse:
+  //  - "progressiva": scaglioni marginali (come l'IRPEF nazionale)
+  //  - "flatSoglie": aliquota unica sull'intero imponibile, applicata in
+  //    base alla fascia di reddito complessivo (usata dal Lazio dal 2026)
+  addizionaleRegionale: {
+    Lombardia: {
+      tipo: "progressiva",
+      fonte: "L.R. 10/2003 art. 72, agg. L.R. 5/2022 — anno d'imposta 2026",
+      scaglioni: [
+        { fino: 15000, aliquota: 0.0123 },
+        { fino: 28000, aliquota: 0.0158 },
+        { fino: 50000, aliquota: 0.0172 },
+        { fino: Infinity, aliquota: 0.0173 },
+      ],
+    },
+    Lazio: {
+      tipo: "flatSoglie",
+      fonte: "L.R. Lazio 20/2025 art. 2 — anno d'imposta 2026",
+      // Sotto i 28.000€ l'aliquota è unica e flat sull'intero imponibile
+      // (non a scaglioni). Tra 28.001 e 30.000€ una detrazione fissa di 60€
+      // smorza parzialmente il salto alla soglia; oltre 30.000€ si applica
+      // il 3,33% pieno. Il "salto" residuo alle soglie è normativo, non un
+      // errore di arrotondamento.
+      regole: [
+        { finoRC: 28000, aliquotaFlat: 0.0173, detrazioneFissa: 0 },
+        { finoRC: 30000, aliquotaFlat: 0.0333, detrazioneFissa: 60 },
+        { finoRC: Infinity, aliquotaFlat: 0.0333, detrazioneFissa: 0 },
+      ],
+    },
+    Campania: {
+      tipo: "progressiva",
+      fonte: "L.R. Campania 4/2014, agg. L.R. 7/2022 — vigente 2026",
+      scaglioni: [
+        { fino: 15000, aliquota: 0.0173 },
+        { fino: 28000, aliquota: 0.0296 },
+        { fino: 50000, aliquota: 0.0320 },
+        { fino: Infinity, aliquota: 0.0333 },
+      ],
+    },
+    Veneto: {
+      tipo: "progressiva", // aliquota unica: un solo scaglione infinito
+      fonte: "L.R. 19/2005 art.1 c.5, agg. L.R. 30/2022 — anno d'imposta 2026",
+      scaglioni: [{ fino: Infinity, aliquota: 0.0123 }],
+    },
+    "Emilia-Romagna": {
+      tipo: "progressiva",
+      fonte: "L.R. 1/2025, agg. L.R. 9/2025 — anno d'imposta 2026",
+      scaglioni: [
+        { fino: 15000, aliquota: 0.0133 },
+        { fino: 28000, aliquota: 0.0193 },
+        { fino: 50000, aliquota: 0.0278 },
+        { fino: Infinity, aliquota: 0.0333 },
+      ],
+    },
+    Piemonte: {
+      tipo: "progressiva",
+      fonte: "L.R. 4/2022, agg. L.R. 16/2025 — anni d'imposta 2026-2027",
+      scaglioni: [
+        { fino: 15000, aliquota: 0.0162 },
+        { fino: 28000, aliquota: 0.0268 },
+        { fino: 50000, aliquota: 0.0331 },
+        { fino: Infinity, aliquota: 0.0333 },
+      ],
+    },
+  },
+
+  // §9b RICERCA-NORMATIVA — Comune di Milano (Delibera C.C. 36/2013), usato
+  // come preset per il campo "override" manuale nel form.
+  addizionaleComunaleDefault: { aliquota: 0.008, esenzioneFino: 23000 },
+};
+
+/* ----------------------------------------------------------------
+   2. LOGICA — funzioni pure (input → output, nessun side-effect)
+   ---------------------------------------------------------------- */
+
+// Applica un set di scaglioni marginali (usata da IRPEF e da addizionali
+// regionali "a scaglioni"): ogni fascia di reddito paga solo la propria
+// aliquota, non l'intero importo l'aliquota massima raggiunta.
+function calcScaglioni(base, scaglioni) {
+  let imposta = 0;
+  let sogliaPrecedente = 0;
+  for (const fascia of scaglioni) {
+    if (base <= sogliaPrecedente) break;
+    const quotaInFascia = Math.min(base, fascia.fino) - sogliaPrecedente;
+    imposta += quotaInFascia * fascia.aliquota;
+    sogliaPrecedente = fascia.fino;
+  }
+  return imposta;
+}
+
+// §3 — contributi previdenziali INPS a carico del dipendente.
+// Semplificazione dichiarata: base di calcolo ≈ RAL; non modellati il +1%
+// oltre la prima fascia pensionabile (56.224€) né il massimale contributivo
+// (122.295€), come da §11 del piano di build.
+function calcContributi(ral, tipoContratto, rules) {
+  const aliquota = rules.contributi[tipoContratto];
+  return ral * aliquota;
+}
+
+// §5 — IRPEF lorda: calcolo marginale a scaglioni sull'imponibile fiscale.
+function calcIrpefLorda(imponibileFiscale, rules) {
+  return calcScaglioni(imponibileFiscale, rules.irpef);
+}
+
+// §6 — detrazione lavoro dipendente, art. 13 c.1 TUIR (importi L. 207/2024).
+// Nota: i valori qui non vengono arrotondati a fasi intermedie — la
+// precisione piena riproduce esattamente l'esempio verificato in
+// RICERCA-NORMATIVA.md §12 (RAL 30.000 → detrazione 2.044,29€).
+function calcDetrazioneLavoro(rc) {
+  let base;
+  if (rc <= 15000) {
+    base = 1955;
+  } else if (rc <= 28000) {
+    base = 1910 + (1190 * (28000 - rc)) / 13000;
+  } else if (rc <= 50000) {
+    base = (1910 * (50000 - rc)) / 22000;
+  } else {
+    base = 0;
+  }
+  // art. 13 c.1.1 TUIR — maggiorazione fissa se 25.000€ < RC ≤ 35.000€
+  const maggiorazione = rc > 25000 && rc <= 35000 ? 65 : 0;
+  return base + maggiorazione;
+}
+
+// §7b — ulteriore detrazione "taglio cuneo fiscale", L. 207/2024 art.1 c.6.
+// Spetta solo se 20.000€ < RC ≤ 40.000€; mutuamente esclusiva col comma 4.
+function calcUlterioreDetrazioneCuneo(rc) {
+  if (rc > 20000 && rc <= 32000) return 1000;
+  if (rc > 32000 && rc <= 40000) return (1000 * (40000 - rc)) / 8000;
+  return 0;
+}
+
+// §7a — somma integrativa esente "taglio cuneo fiscale", L. 207/2024 art.1
+// c.4-5. Spetta solo se RC ≤ 20.000€. Semplificazione dichiarata: la base di
+// calcolo ("reddito di lavoro dipendente") coincide con RC nel caso
+// standard, essendo l'unico reddito percepito.
+function calcSommaCuneoEsente(rc) {
+  if (rc > 20000) return 0;
+  let percentuale;
+  if (rc <= 8500) percentuale = 0.071;
+  else if (rc <= 15000) percentuale = 0.053;
+  else percentuale = 0.048;
+  return rc * percentuale;
+}
+
+// §8 — trattamento integrativo ("ex bonus Renzi"), DL 3/2020 · L. 21/2020.
+// Nella fascia 15.000-28.000€ la condizione "detrazioni > imposta lorda" è,
+// nel caso standard (nessun carico di famiglia, nessun onere detraibile),
+// quasi sempre non soddisfatta: la formula sotto lo rispecchia riducendosi
+// naturalmente a 0 in quell'intervallo, come confermato in RICERCA-NORMATIVA §8.
+function calcTrattamentoIntegrativo(rc, irpefLorda, detrazioneLavoro) {
+  if (rc <= 15000) {
+    return irpefLorda > detrazioneLavoro - 75 ? 1200 : 0;
+  }
+  if (rc <= 28000) {
+    return Math.max(0, Math.min(1200, detrazioneLavoro - irpefLorda));
+  }
+  return 0;
+}
+
+// §9a — addizionale regionale, gestisce sia le regioni "a scaglioni" che il
+// caso speciale del Lazio ("flatSoglie").
+function calcAddizionaleRegionale(regione, imponibileFiscale, rules) {
+  const config = rules.addizionaleRegionale[regione];
+  if (!config) throw new Error(`Regione non censita nel set curato: ${regione}`);
+
+  if (config.tipo === "progressiva") {
+    return calcScaglioni(imponibileFiscale, config.scaglioni);
+  }
+  if (config.tipo === "flatSoglie") {
+    for (const regola of config.regole) {
+      if (imponibileFiscale <= regola.finoRC) {
+        return Math.max(0, imponibileFiscale * regola.aliquotaFlat - regola.detrazioneFissa);
+      }
+    }
+  }
+  throw new Error(`Tipo di addizionale regionale non gestito: ${config.tipo}`);
+}
+
+// §9b — addizionale comunale: soglia di esenzione (non franchigia). Aliquota
+// e soglia sono qui parametri configurabili dall'utente (override manuale),
+// con default preimpostati sul caso Milano.
+function calcAddizionaleComunale(imponibileFiscale, aliquotaComunale, esenzioneComunale) {
+  return imponibileFiscale > esenzioneComunale ? imponibileFiscale * aliquotaComunale : 0;
+}
+
+/**
+ * Compone tutte le funzioni pure sopra nell'ordine di RICERCA-NORMATIVA.md
+ * §10-11 e restituisce l'intero dettaglio a cascata da RAL a netto.
+ * @param {{ral:number, mensilita?:12|13|14, tipoContratto?:string, regione?:string, aliquotaComunale?:number, esenzioneComunale?:number}} input
+ * @param {typeof RULES_2026} rules
+ */
+function calcolaNetto(input, rules = RULES_2026) {
+  const {
+    ral,
+    mensilita = 13,
+    tipoContratto = "privato",
+    regione = "Lombardia",
+    aliquotaComunale = rules.addizionaleComunaleDefault.aliquota,
+    esenzioneComunale = rules.addizionaleComunaleDefault.esenzioneFino,
+  } = input;
+
+  // 1. Contributi e imponibile fiscale
+  const contributiInps = calcContributi(ral, tipoContratto, rules);
+  const imponibileFiscale = ral - contributiInps; // ≈ reddito complessivo (RC)
+
+  // 2. IRPEF lorda a scaglioni
+  const irpefLorda = calcIrpefLorda(imponibileFiscale, rules);
+
+  // 3-4. Detrazioni e IRPEF netta (mai negativa)
+  const detrazioneLavoro = calcDetrazioneLavoro(imponibileFiscale);
+  const ulterioreDetrazioneCuneo = calcUlterioreDetrazioneCuneo(imponibileFiscale);
+  const irpefNetta = Math.max(0, irpefLorda - detrazioneLavoro - ulterioreDetrazioneCuneo);
+
+  // 5-6. Addizionali locali
+  const addizionaleRegionale = calcAddizionaleRegionale(regione, imponibileFiscale, rules);
+  const addizionaleComunale = calcAddizionaleComunale(imponibileFiscale, aliquotaComunale, esenzioneComunale);
+
+  // 7. Bonus esenti
+  const sommaCuneoEsente = calcSommaCuneoEsente(imponibileFiscale);
+  const trattamentoIntegrativo = calcTrattamentoIntegrativo(imponibileFiscale, irpefLorda, detrazioneLavoro);
+
+  // 8-9. Netto annuo, mensile, aliquota effettiva
+  const nettoAnnuo =
+    ral -
+    contributiInps -
+    irpefNetta -
+    addizionaleRegionale -
+    addizionaleComunale +
+    sommaCuneoEsente +
+    trattamentoIntegrativo;
+
+  const nettoMensile = nettoAnnuo / mensilita;
+  const totaleTasse = ral - nettoAnnuo;
+  const aliquotaEffettiva = ral > 0 ? totaleTasse / ral : 0;
+
+  return {
+    ral, mensilita, tipoContratto, regione,
+    contributiInps, imponibileFiscale, irpefLorda,
+    detrazioneLavoro, ulterioreDetrazioneCuneo, irpefNetta,
+    addizionaleRegionale, addizionaleComunale,
+    sommaCuneoEsente, trattamentoIntegrativo,
+    nettoAnnuo, nettoMensile, totaleTasse, aliquotaEffettiva,
+  };
+}
+
+/* ----------------------------------------------------------------
+   3. FORMATTAZIONE — Intl.NumberFormat it-IT
+   ---------------------------------------------------------------- */
+const fmtEuro = new Intl.NumberFormat("it-IT", {
+  style: "currency", currency: "EUR",
+  minimumFractionDigits: 2, maximumFractionDigits: 2,
+});
+const fmtPercent = new Intl.NumberFormat("it-IT", {
+  style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1,
+});
+
+function firma(valore) {
+  if (valore > 0.004) return "+ ";
+  if (valore < -0.004) return "− ";
+  return "";
+}
+function fmtRiga(valore) {
+  return `${firma(valore)}${fmtEuro.format(Math.abs(valore))}`;
+}
+
+/* ----------------------------------------------------------------
+   4. RENDER — legge il form, chiama l'engine, scrive il DOM
+   ---------------------------------------------------------------- */
+const form = document.getElementById("calc-form");
+const mount = document.getElementById("results-mount");
+const staleNotice = document.getElementById("stale-notice");
+let haCalcolatoAlmenoUnaVolta = false;
+
+function leggiInput() {
+  const data = new FormData(form);
+  return {
+    ral: parseFloat(data.get("ral")),
+    mensilita: parseInt(data.get("mensilita"), 10),
+    tipoContratto: data.get("tipoContratto"),
+    regione: data.get("regione"),
+    aliquotaComunale: parseFloat(data.get("comuneAliquota")) / 100,
+    esenzioneComunale: parseFloat(data.get("comuneEsenzione")),
+  };
+}
+
+function nomeContratto(tipo) {
+  return { privato: "settore privato", pubblico: "settore pubblico", apprendista: "apprendistato" }[tipo] || tipo;
+}
+
+function rigaTabella({ etichetta, descrizione, valore, classe = "", piana = false }) {
+  // "piana" = valore di base o subtotale/totale: nessun +/− davanti (RAL, imponibile,
+  // IRPEF lorda/netta, netto annuo). Le altre righe mostrano il segno della trattenuta
+  // o del bonus (− contributi, − addizionali, + bonus esenti).
+  const testoValore = piana ? fmtEuro.format(valore) : fmtRiga(valore);
+  return `
+    <tr class="${classe}">
+      <td>${etichetta}${descrizione ? `<span class="riga-desc">${descrizione}</span>` : ""}</td>
+      <td class="tabular">${testoValore}</td>
+    </tr>`;
+}
+
+function renderRisultati(r) {
+  const regolaRegione = RULES_2026.addizionaleRegionale[r.regione];
+
+  const righe = [
+    rigaTabella({ etichetta: "RAL", descrizione: "Retribuzione annua lorda", valore: r.ral, piana: true }),
+    rigaTabella({
+      etichetta: "Contributi INPS",
+      descrizione: `${(RULES_2026.contributi[r.tipoContratto] * 100).toFixed(2).replace(".", ",")}% · ${nomeContratto(r.tipoContratto)}`,
+      valore: -r.contributiInps,
+    }),
+    rigaTabella({ etichetta: "= Imponibile fiscale", descrizione: "RAL − contributi INPS", valore: r.imponibileFiscale, classe: "riga-subtotale", piana: true }),
+    rigaTabella({ etichetta: "IRPEF lorda", descrizione: "Scaglioni 23% / 33% / 43%", valore: r.irpefLorda, piana: true }),
+    rigaTabella({ etichetta: "Detrazione lavoro dipendente", descrizione: "Art. 13 TUIR", valore: -r.detrazioneLavoro }),
+    rigaTabella({ etichetta: "Ulteriore detrazione (cuneo fiscale)", descrizione: "L. 207/2024, art. 1 c. 6", valore: -r.ulterioreDetrazioneCuneo }),
+    rigaTabella({ etichetta: "= IRPEF netta", descrizione: "Mai inferiore a zero", valore: r.irpefNetta, classe: "riga-subtotale", piana: true }),
+    rigaTabella({ etichetta: "Addizionale regionale", descrizione: `${r.regione} · ${regolaRegione.fonte}`, valore: -r.addizionaleRegionale }),
+    rigaTabella({ etichetta: "Addizionale comunale", descrizione: "Soglia di esenzione, non franchigia", valore: -r.addizionaleComunale }),
+    rigaTabella({ etichetta: "Trattamento integrativo", descrizione: "DL 3/2020, se spettante", valore: r.trattamentoIntegrativo }),
+    rigaTabella({ etichetta: "Somma cuneo fiscale esente", descrizione: "L. 207/2024, art. 1 c. 4, se spettante", valore: r.sommaCuneoEsente }),
+    rigaTabella({ etichetta: "= Netto annuo", descrizione: null, valore: r.nettoAnnuo, classe: "riga-netto", piana: true }),
+  ].join("");
+
+  mount.innerHTML = `
+    <div class="result-fade" id="result-fade-wrap">
+      <div class="dark-block">
+        <div class="stat-grid">
+          <div>
+            <div class="stat-label">Netto annuo</div>
+            <div class="stat-value is-lime tabular">${fmtEuro.format(r.nettoAnnuo)}</div>
+            <p class="stat-caption">RAL − trattenute + bonus esenti</p>
+          </div>
+          <div>
+            <div class="stat-label">Netto mensile</div>
+            <div class="stat-value tabular">${fmtEuro.format(r.nettoMensile)}</div>
+            <p class="stat-caption">su ${r.mensilita} mensilità</p>
+          </div>
+        </div>
+        <dl class="stat-meta-row">
+          <div class="stat-meta">
+            <dt>Totale trattenute annue</dt>
+            <dd class="tabular">${fmtEuro.format(r.totaleTasse)}</dd>
+          </div>
+          <div class="stat-meta">
+            <dt>Aliquota effettiva</dt>
+            <dd class="tabular">${fmtPercent.format(r.aliquotaEffettiva)}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="table-card">
+        <table class="cascata-table">
+          <caption class="visually-hidden">Dettaglio a cascata dal lordo al netto</caption>
+          <thead>
+            <tr><th scope="col">Voce</th><th scope="col">Importo</th></tr>
+          </thead>
+          <tbody>${righe}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (fn) => setTimeout(fn, 16);
+  raf(() => {
+    document.getElementById("result-fade-wrap")?.classList.add("is-in");
+  });
+
+  staleNotice.classList.remove("is-visible");
+  haCalcolatoAlmenoUnaVolta = true;
+}
+
+function gestisciSubmit(event) {
+  event.preventDefault();
+  if (!form.checkValidity()) {
+    form.reportValidity();
+    return;
+  }
+  const input = leggiInput();
+  const risultato = calcolaNetto(input);
+  renderRisultati(risultato);
+}
+
+form.addEventListener("submit", gestisciSubmit);
+
+form.addEventListener("input", () => {
+  if (haCalcolatoAlmenoUnaVolta) staleNotice.classList.add("is-visible");
+});
+
+// Messaggi di validazione in italiano (Constraint Validation API)
+const ralInput = document.getElementById("ral");
+ralInput.addEventListener("invalid", () => {
+  if (ralInput.validity.valueMissing) {
+    ralInput.setCustomValidity("Inserisci la tua RAL per calcolare il netto.");
+  } else if (ralInput.validity.rangeUnderflow) {
+    ralInput.setCustomValidity("La RAL deve essere maggiore di zero.");
+  } else if (ralInput.validity.rangeOverflow) {
+    ralInput.setCustomValidity("Inserisci un valore RAL realistico (fino a 2.000.000 €).");
+  } else {
+    ralInput.setCustomValidity("Inserisci un numero valido.");
+  }
+});
+ralInput.addEventListener("input", () => ralInput.setCustomValidity(""));
+
+/* ----------------------------------------------------------------
+   5. TEST — casi noti, eseguiti in console a ogni caricamento
+   (RICERCA-NORMATIVA.md §12 + piano di build §8)
+   ---------------------------------------------------------------- */
+function eseguiTestCasiNoti() {
+  const risultati = [];
+  const assertVicino = (etichetta, attuale, atteso, tolleranza) => {
+    const diff = Math.abs(attuale - atteso);
+    risultati.push({ test: etichetta, atteso: atteso.toFixed(2), ottenuto: attuale.toFixed(2), esito: diff <= tolleranza ? "OK" : "FAIL" });
+  };
+
+  // RAL 30.000 Milano 13 mensilità — esempio verificato RICERCA-NORMATIVA §12
+  const r30 = calcolaNetto({ ral: 30000, mensilita: 13, tipoContratto: "privato", regione: "Lombardia" });
+  assertVicino("RAL 30k · contributi INPS", r30.contributiInps, 2757.0, 0.01);
+  assertVicino("RAL 30k · imponibile fiscale", r30.imponibileFiscale, 27243.0, 0.01);
+  assertVicino("RAL 30k · IRPEF lorda", r30.irpefLorda, 6265.89, 0.01);
+  assertVicino("RAL 30k · detrazione lavoro", r30.detrazioneLavoro, 2044.29, 0.02);
+  assertVicino("RAL 30k · IRPEF netta", r30.irpefNetta, 3221.6, 0.02);
+  assertVicino("RAL 30k · addizionale regionale", r30.addizionaleRegionale, 377.94, 0.01);
+  assertVicino("RAL 30k · addizionale comunale", r30.addizionaleComunale, 217.94, 0.01);
+  assertVicino("RAL 30k · trattamento integrativo", r30.trattamentoIntegrativo, 0, 0.01);
+  assertVicino("RAL 30k · NETTO ANNUO", r30.nettoAnnuo, 23425.52, 0.5);
+  assertVicino("RAL 30k · netto mensile", r30.nettoMensile, 1801.96, 0.5);
+
+  // RAL 20.000 — fascia bassa: cuneo esente comma 4 attivo, trattamento integrativo assente
+  const r20 = calcolaNetto({ ral: 20000, mensilita: 13, tipoContratto: "privato", regione: "Lombardia" });
+  assertVicino("RAL 20k · contributi INPS", r20.contributiInps, 1838.0, 0.01);
+  risultati.push({ test: "RAL 20k · cuneo esente > 0 (RC ≤ 20.000)", atteso: "> 0", ottenuto: r20.sommaCuneoEsente.toFixed(2), esito: r20.sommaCuneoEsente > 0 ? "OK" : "FAIL" });
+
+  // RAL 35.000 — secondo scaglione 33% + décalage detrazione + maggiorazione +65
+  const r35 = calcolaNetto({ ral: 35000, mensilita: 13, tipoContratto: "privato", regione: "Lombardia" });
+  risultati.push({ test: "RAL 35k · imponibile in 2° scaglione IRPEF", atteso: "> 28.000", ottenuto: r35.imponibileFiscale.toFixed(2), esito: r35.imponibileFiscale > 28000 ? "OK" : "FAIL" });
+
+  // RAL 50.000 — detrazione lavoro fortemente ridotta (imponibile ≈ 45.405, prossimo alla soglia 50.000 di azzeramento)
+  const r50 = calcolaNetto({ ral: 50000, mensilita: 13, tipoContratto: "privato", regione: "Lombardia" });
+  risultati.push({ test: "RAL 50k · detrazione lavoro fortemente ridotta", atteso: "< 500", ottenuto: r50.detrazioneLavoro.toFixed(2), esito: r50.detrazioneLavoro < 500 ? "OK" : "FAIL" });
+
+  // RAL 60.000 — terzo scaglione 43%, nessun +1% oltre 56.224 (semplificazione dichiarata)
+  const r60 = calcolaNetto({ ral: 60000, mensilita: 13, tipoContratto: "privato", regione: "Lombardia" });
+  assertVicino("RAL 60k · contributi INPS flat (no +1% dichiarato)", r60.contributiInps, 60000 * 0.0919, 0.01);
+  risultati.push({ test: "RAL 60k · imponibile in 3° scaglione IRPEF", atteso: "> 50.000", ottenuto: r60.imponibileFiscale.toFixed(2), esito: r60.imponibileFiscale > 50000 ? "OK" : "FAIL" });
+
+  // Coerenza cascata: nessun euro perso, per ogni caso sopra
+  for (const r of [r20, r30, r35, r50, r60]) {
+    const ricostruito = r.ral - r.contributiInps - r.irpefNetta - r.addizionaleRegionale - r.addizionaleComunale + r.sommaCuneoEsente + r.trattamentoIntegrativo;
+    assertVicino(`Coerenza cascata RAL ${r.ral}`, ricostruito, r.nettoAnnuo, 0.001);
+  }
+
+  // Tutte le regioni del set curato producono un risultato coerente (nessun errore, nessun NaN)
+  for (const regione of Object.keys(RULES_2026.addizionaleRegionale)) {
+    const r = calcolaNetto({ ral: 32000, regione });
+    risultati.push({
+      test: `Regione "${regione}" calcolabile`,
+      atteso: "numero finito ≥ 0",
+      ottenuto: r.addizionaleRegionale.toFixed(2),
+      esito: Number.isFinite(r.addizionaleRegionale) && r.addizionaleRegionale >= 0 ? "OK" : "FAIL",
+    });
+  }
+
+  const falliti = risultati.filter((r) => r.esito === "FAIL");
+  console.groupCollapsed(
+    `%cTest motore di calcolo RAL→Netto: ${risultati.length - falliti.length}/${risultati.length} superati`,
+    `color: ${falliti.length ? "#B3261E" : "#41501C"}; font-weight: 700;`
+  );
+  console.table(risultati);
+  console.groupEnd();
+}
+
+eseguiTestCasiNoti();
+</script>
+</body>
+</html>

@@ -45,37 +45,35 @@ Ogni funzione nello `<script>` di `index.html` porta un commento con l'articolo 
 
 ### Regioni coperte — tutte le 20 regioni italiane + 2 province autonome
 
-L'addizionale regionale IRPEF **non usa un unico meccanismo su tutto il territorio**: ogni regione lo fissa nella propria legge, e sono stati trovati (con fonte primaria) tre meccanismi diversi:
+L'addizionale regionale IRPEF **non usa un unico meccanismo su tutto il territorio**, e soprattutto **il meccanismo è cambiato nel tempo**. Fino al 2014 diverse regioni applicavano un'aliquota "flat": individuato lo scaglione di appartenenza, la sua aliquota si applicava all'**intero** reddito imponibile. Dal 2015, il **D.Lgs. 68/2011 art. 6 c.4** impone alle regioni aliquote "differenziate e crescenti" allineate agli scaglioni IRPEF nazionali "a salvaguardia dei criteri di progressività" — un vincolo che ha reso illegittimo il vecchio flat (che produce salti regressivi alle soglie) e ha spinto le regioni al calcolo **marginale**, identico all'IRPEF nazionale. Prova diretta: pagine ufficiali di Emilia-Romagna e Piemonte documentano il passaggio dal flat (pre-2015) al marginale (oggi).
 
-- **Marginale** — come l'IRPEF nazionale, a scaglioni progressivi (ogni fascia paga solo la propria aliquota). Confermato per **Lombardia** e **Marche** dalle istruzioni storiche dell'Agenzia delle Entrate (quadro RV), l'unica fonte che rende esplicito il meccanismo con una formula ("importo fisso + % sulla parte eccedente").
-- **Flat per scaglione** — si individua lo scaglione di appartenenza e la sua aliquota si applica all'**intero** reddito imponibile, non solo alla parte eccedente. È il meccanismo più diffuso; genera un "salto" di importo alle soglie, dello stesso tipo già noto per l'addizionale comunale (soglia, non franchigia).
-- **Casi speciali** — Lazio (flat sotto 28.000€, marginale oltre, con detrazione di raccordo), Umbria (flat con detrazione fissa in una fascia), Valle d'Aosta e Provincia di Trento (esenzione totale sotto soglia).
+Nel 2026, quindi, quasi tutte le regioni usano il **marginale**. Restano due sole eccezioni verificate, entrambe con una clausola di favore che deroga al marginale per i redditi più bassi: **Lazio** e **Umbria** (flat sotto una soglia, poi marginale). Valle d'Aosta e Provincia di Trento hanno un'esenzione totale sotto soglia, non una deroga di meccanismo.
 
 | Regione / Provincia | Meccanismo | Aliquota (2026) |
 |---|---|---|
 | **Lombardia** (default) | marginale | 1,23% – 1,73% |
-| Lazio | flat sotto soglia poi marginale | 1,73% / 3,33% |
-| Campania | flat per scaglione | 1,73% – 3,33% |
-| Veneto | flat (aliquota unica) | 1,23% |
-| Emilia-Romagna | flat per scaglione | 1,33% – 3,33% |
-| Piemonte | flat per scaglione | 1,62% – 3,33% |
+| Lazio | flat sotto 28.000€, poi marginale | 1,73% / 3,33% |
+| Campania | marginale | 1,73% – 3,33% |
+| Veneto | marginale (aliquota unica) | 1,23% |
+| Emilia-Romagna | marginale (era flat fino al 2014) | 1,33% – 3,33% |
+| Piemonte | marginale (era flat fino al 2014) | 1,62% – 3,33% |
 | Marche | marginale | 1,23% – 1,73% |
-| Abruzzo | flat per scaglione | 1,67% – 3,33% |
-| Molise | flat per scaglione | 2,03% – 3,63% (aliquota più alta d'Italia) |
-| Basilicata | flat (aliquota unica) | 1,23% |
-| Calabria | flat (aliquota unica) | 1,73% |
-| Friuli-Venezia Giulia | flat per scaglione | 0,70% / 1,23% |
-| Liguria | flat per scaglione | 1,23% – 3,23% |
-| Puglia | flat per scaglione | 1,33% – 3,33% |
-| Sardegna | flat (aliquota unica) | 1,23% |
-| Sicilia | flat (aliquota unica) | 1,23% |
-| Toscana | flat per scaglione | 1,42% – 3,33% |
-| Umbria | flat con detrazione fissa | 1,23% – 3,33% |
-| Valle d'Aosta | esenzione sotto soglia, poi flat | 0% / 1,23% |
-| Provincia di Trento | esenzione sotto soglia, poi flat per scaglione | 0% / 1,23% / 1,73% |
-| Provincia di Bolzano | flat con detrazione fissa | 1,23% / 1,73% |
+| Abruzzo | marginale | 1,67% – 3,33% |
+| Molise | marginale | 2,03% – 3,63% (aliquota più alta d'Italia) |
+| Basilicata | marginale (aliquota unica) | 1,23% |
+| Calabria | marginale (aliquota unica) | 1,73% |
+| Friuli-Venezia Giulia | marginale | 0,70% / 1,23% |
+| Liguria | marginale | 1,23% – 3,23% |
+| Puglia | marginale | 1,33% – 3,33% |
+| Sardegna | marginale (aliquota unica) | 1,23% |
+| Sicilia | marginale (aliquota unica) | 1,23% |
+| Toscana | marginale | 1,42% – 3,33% |
+| Umbria | flat sotto 28.000€, poi marginale, − 150€ tra 28-50k | 1,23% – 3,33% |
+| Valle d'Aosta | esenzione sotto 15.000€, poi flat | 0% / 1,23% |
+| Provincia di Trento | esenzione sotto 30.000€ (deduzione di base), poi marginale | 0% / 1,23% / 1,73% |
+| Provincia di Bolzano | marginale con detrazione fissa (430,50€) | 1,23% / 1,73% |
 
-⚠️ **Nota sulla confidenza**: per Lombardia, Marche e Lazio il meccanismo è verificato su fonte primaria esplicita (istruzioni AdE o PDF regionale ufficiale) e incrociato con un calcolatore esterno indipendente. Per le altre regioni, il meccanismo "flat per scaglione" è il default desunto dalla prassi storica documentata dall'Agenzia delle Entrate (che lo conferma esplicitamente per Emilia-Romagna, Liguria, Piemonte, Umbria, Veneto, Friuli-VG) ed è stato esteso per analogia alle regioni che hanno introdotto scaglioni multipli più di recente; è una semplificazione dichiarata, non una certezza legale region-per-regione. Dettagli, fonti e livelli di confidenza per singola regione: `docs/RICERCA-NORMATIVA.md` §9a.
+⚠️ **Nota sulla confidenza**: il meccanismo è verificato su fonte primaria esplicita e aggiornata (documento ufficiale regionale o istruzioni AdE) per Lombardia, Marche, Emilia-Romagna, Piemonte, Toscana, Puglia, Molise, Lazio (quest'ultimo anche incrociato con un calcolatore esterno indipendente). Per Campania, Abruzzo, Friuli-Venezia Giulia, Liguria e le due province autonome, il calcolo marginale è la lettura più coerente con il quadro giuridico generale (D.Lgs. 68/2011) ma non è stato verificato con una formula esplicita specifica per quella regione — è dichiarato come tale. Dettagli, fonti e livelli di confidenza per singola regione: `docs/RICERCA-NORMATIVA.md` §9a.
 
 ### Comuni coperti
 
@@ -89,7 +87,7 @@ Il prototipo copre un **caso standard**: dipendente a tempo indeterminato, anno 
 - Detrazioni per carichi di famiglia (art. 12 TUIR) e oneri detraibili (art. 15 TUIR).
 - TFR, premi di produttività detassati, imposte sostitutive, regimi impatriati, bonus mamme.
 - Le aliquote contributive per contratto pubblico (8,80%) e apprendistato (5,84%) sono valori di riferimento comparativo da calcolatori esistenti, non verificati su fonte primaria con lo stesso rigore del 9,19% privato (fonte INPS/L. 335/1995).
-- Per le regioni diverse da Lombardia, Marche e Lazio, il meccanismo "flat per scaglione" dell'addizionale regionale è un default desunto per analogia (vedi sopra), non verificato testo-per-testo su ogni singola legge regionale.
+- Per Campania, Abruzzo, Friuli-Venezia Giulia, Liguria e le due province autonome, il meccanismo marginale dell'addizionale regionale è dedotto dal quadro giuridico generale (D.Lgs. 68/2011), non verificato con una formula esplicita specifica per quella regione (vedi sopra).
 - Per i 4 comuni con scaglioni comunali propri (Torino, Genova, Cagliari, Potenza) si usa l'aliquota di base come approssimazione, non lo scaglione completo (soglie non reperite con precisione).
 
 Tutte le assunzioni sono dichiarate anche in pagina (box "assunzioni" nell'hero + disclaimer sopra il footer). Elenco completo: [`docs/RICERCA-NORMATIVA.md`](docs/RICERCA-NORMATIVA.md) §11 e §13.

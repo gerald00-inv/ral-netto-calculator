@@ -167,20 +167,22 @@ Somma **esente** erogata in busta paga:
 
 ### 9a. Addizionale regionale IRPEF — meccanismo generale: MARGINALE o FLAT?
 
-Scoperta cruciale emersa durante lo sviluppo (non evidente dalla sola lettura delle tabelle di aliquote): l'addizionale regionale IRPEF **non usa un meccanismo di calcolo uniforme su tutto il territorio nazionale**. Quando una regione applica aliquote differenziate per scaglioni di reddito, ci sono due possibilità:
+Scoperta cruciale emersa durante lo sviluppo, in due tempi (non evidente dalla sola lettura delle tabelle di aliquote): l'addizionale regionale IRPEF **non usa un meccanismo di calcolo uniforme su tutto il territorio nazionale**, e soprattutto **il meccanismo è cambiato nel tempo**. Quando una regione applica aliquote differenziate per scaglioni di reddito, ci sono due possibilità:
 
 1. **Marginale/progressivo** — come l'IRPEF nazionale: ogni fascia di reddito paga solo la propria aliquota sulla quota che vi rientra.
-2. **Flat per scaglione** — si individua la fascia di appartenenza del reddito complessivo e la SUA aliquota si applica sull'**intero** imponibile, non solo sulla parte eccedente. Genera un "salto" di importo alle soglie (coerente con come funziona già l'addizionale comunale: soglia, non franchigia — vedi §9b).
+2. **Flat per scaglione** — si individua la fascia di appartenenza del reddito complessivo e la SUA aliquota si applica sull'**intero** imponibile, non solo sulla parte eccedente. Genera un "salto" di importo alle soglie.
 
-**Fonte primaria che risolve l'ambiguità**: istruzioni ufficiali dell'Agenzia delle Entrate, Modello Unico 2008 (quadro RV, anno d'imposta 2007), che riportano esplicitamente, regione per regione, quale meccanismo si applica. Per le regioni a scaglioni, il testo usa o la formula marginale ("185,92 + 1,30% sulla parte che eccede 15.493,71", esplicitamente per **Lombardia** e **Marche**) oppure la frase esplicita "*l'aliquota... si applica sull'intero ammontare di reddito e non solo sulla parte che eccede [soglia]*" (Emilia-Romagna, Liguria, Piemonte, Umbria, Veneto). Nel 2007 **solo Lombardia e Marche** risultavano marginali; tutte le altre regioni con scaglioni erano flat.
+**Prima scoperta**: istruzioni ufficiali dell'Agenzia delle Entrate, Modello Unico 2008 (quadro RV, anno d'imposta **2007**), che riportano esplicitamente, regione per regione, quale meccanismo si applicava allora. Nel 2007 **solo Lombardia e Marche** usavano la formula marginale esplicita ("185,92 + 1,30% sulla parte che eccede 15.493,71"); tutte le altre regioni con scaglioni (**Emilia-Romagna, Liguria, Piemonte, Umbria, Veneto**) usavano la frase esplicita "*l'aliquota... si applica sull'intero ammontare di reddito e non solo sulla parte che eccede [soglia]*" — cioè flat.
 
-Questa distinzione è stata verificata anche con un confronto numerico esterno indipendente per il Lazio (vedi §9a-quater): un secondo calcolatore online ha prodotto un valore coerente con la lettura corretta, permettendo di correggere un errore di implementazione iniziale.
+**Seconda scoperta, decisiva**: il **D.Lgs. 6 maggio 2011, n. 68**, art. 6 comma 4, dispone che le regioni, se adottano aliquote differenziate, devono renderle "*diversificate e crescenti*" in corrispondenza dei medesimi scaglioni dell'IRPEF nazionale, "*per assicurare la razionalità del sistema tributario nel suo complesso e la salvaguardia dei criteri di progressività*". Questo vincolo, pienamente operativo dal periodo d'imposta **2015**, ha reso di fatto illegittimo il vecchio meccanismo flat (che produce "scaloni" alle soglie, in contrasto con la progressività) e ha costretto le regioni al meccanismo marginale. Prova diretta della transizione storica: la pagina ufficiale della Regione Emilia-Romagna riporta l'intero storico delle aliquote e conferma che la frase "sull'intero reddito imponibile" si applicava fino al 2014, per poi scomparire dal 2015 in poi (dopo aver citato lo stesso art. 6 D.Lgs. 68/2011). Il Piemonte conferma lo stesso passaggio: un documento ufficiale regionale del 2026 mostra oggi una formula marginale esplicita ("€591,40 + 3,31% sulla parte eccedente €28.000"), diversa da quella flat del 2007.
 
-**Conseguenza per il calcolatore**: Lombardia e Marche usano il calcolo marginale (`calcScaglioni`); tutte le altre regioni con scaglioni multipli usano il calcolo flat-per-scaglione (`calcFlatPerScaglione`), salvo i casi speciali di Lazio, Umbria, Valle d'Aosta e Provincia di Trento (vedi sotto). Per le regioni diverse da Lombardia, Marche e Lazio, l'assegnazione "flat" è un default desunto per analogia dalla prassi storica documentata dall'AdE (confermata esplicitamente per Emilia-Romagna, Liguria, Piemonte, Umbria, Veneto, Friuli-VG) e non una verifica testo-per-testo di ogni singola legge regionale — è una semplificazione dichiarata, non una certezza legale assoluta per ciascuna delle 20 regioni.
+**Conseguenza**: nel 2026, la stragrande maggioranza delle regioni usa il calcolo **marginale**. Restano solo due eccezioni verificate, entrambe con una **clausola di favore esplicita** che deroga al marginale ordinario per i redditi più bassi: **Lazio** e **Umbria** (flat sotto una soglia, poi marginale). Valle d'Aosta e Provincia di Trento hanno invece un'esenzione totale sotto soglia (non una deroga al meccanismo sopra soglia).
+
+Questa distinzione è stata verificata anche con un confronto numerico esterno indipendente per il Lazio (vedi §9a-quater): un secondo calcolatore online ha prodotto un valore coerente con la lettura marginale, permettendo di correggere un errore di implementazione iniziale (che a sua volta ha innescato la ricerca che ha portato a questa scoperta più ampia).
 
 ### 9a-bis. Lombardia — dettaglio (regione di riferimento, art. 72 L.R. 10/2003, agg. L.R. 5/2022)
 
-**Marginale**, confermato dalla fonte AdE sopra. Sul reddito imponibile:
+**Marginale**, confermato dalla fonte AdE 2007 e mai cambiato da allora. Sul reddito imponibile:
 
 | Scaglione | Aliquota |
 |---|---|
@@ -189,35 +191,35 @@ Questa distinzione è stata verificata anche con un confronto numerico esterno i
 | oltre 28.000 e fino a 50.000 € | **1,72%** |
 | oltre 50.000 € | **1,73%** |
 
-> ⚠️ Va applicata **a scaglioni marginali** (non aliquota unica flat). È uno dei due soli casi (con le Marche) in cui questo meccanismo è confermato esplicitamente. Il worked example RAL 30.000 → 377,94€ di addizionale regionale (§12) usa questo calcolo.
+> ⚠️ Va applicata **a scaglioni marginali** (non aliquota unica flat). Il worked example RAL 30.000 → 377,94€ di addizionale regionale (§12) usa questo calcolo.
 
 ### 9a-ter. Le altre 19 regioni e le 2 province autonome (anno d'imposta 2026)
 
-Ogni valore incrociato tra il portale del Dipartimento delle Finanze del MEF (finanze.gov.it, sezione "Addizionale regionale all'IRPEF") e la normativa regionale/provinciale primaria.
+Ogni valore incrociato tra il portale del Dipartimento delle Finanze del MEF (finanze.gov.it), la normativa regionale/provinciale primaria e, per il meccanismo, documenti ufficiali regionali aggiornati (non solo la tabella AdE 2007, superata dal 2015 come spiegato sopra).
 
-| Regione / Provincia | Meccanismo | Scaglioni e aliquote | Fonte normativa | Confidenza |
+| Regione / Provincia | Meccanismo | Scaglioni e aliquote | Fonte normativa | Confidenza sul meccanismo |
 |---|---|---|---|---|
-| **Marche** | **marginale** ⚠️ | ≤15k 1,23% / 15-28k 1,53% / 28-50k 1,70% / >50k 1,73% | L.R. 5/2022; meccanismo da istruzioni AdE storiche | Alta (aliquote), verificato (meccanismo) |
-| Campania | flat per scaglione | ≤15k 1,73% / 15-28k 2,96% / 28-50k 3,20% / >50k 3,33% | L.R. 4/2014, agg. L.R. 7/2022 | Alta |
-| Veneto | flat (aliquota unica) | 1,23% su tutto il reddito | L.R. 19/2005, agg. L.R. 30/2022 | Alta |
-| Emilia-Romagna | flat per scaglione | ≤15k 1,33% / 15-28k 1,93% / 28-50k 2,78%* / >50k 3,33% | L.R. 1/2025, agg. L.R. 9/2025 | Alta (*fascia 28-50k in riduzione triennale, 2,78% per il 2026) |
-| Piemonte | flat per scaglione | ≤15k 1,62% / 15-28k 2,68% / 28-50k 3,31% / >50k 3,33% | L.R. 4/2022, agg. L.R. 16/2025 (valide 2026-2027) | Alta |
-| Abruzzo | flat per scaglione | ≤28k 1,67% / 28-50k 2,87% / >50k 3,33% | L.R. 44/2006, agg. L.R. 9/2025 | Alta |
-| Molise | flat per scaglione | ≤15k 2,03% / 15-28k 2,23% / >28k 3,63% | L.R. 5/2023 + maggiorazione piano di rientro sanitario (giu. 2026, +0,30 punti su ogni fascia) | Alta (valori), media-alta (tempistica in busta paga nel corso del 2026 — aliquote di inizio anno erano più basse di 0,30 punti) |
-| Basilicata | flat (aliquota unica) | 1,23% su tutto il reddito | art. 6 D.Lgs. 68/2011 | Media — proposta di aumento IRPEF/IRAP inviata al MEF il 15/4/2026 per coprire il disavanzo sanitario 2025, non ancora recepita nelle aliquote pubblicate al momento della ricerca |
-| Calabria | flat (aliquota unica) | 1,73% su tutto il reddito | L.R. 30/2002, agg. L.R. 1/2006 + D.L. 216/2011 (piano di rientro sanitario) | Alta |
-| Friuli-Venezia Giulia | **flat, confermato da testo esplicito** | ≤15k 0,70% / >15k 1,23% sull'intero importo | L.R. 14/2012 art.1 c.5 — testo: *"per reddito imponibile superiore a euro 15.000 l'aliquota è pari a 1,23% sull'intero importo"* | Alta |
-| Liguria | flat per scaglione | ≤28k 1,23% / 28-50k 3,18% / >50k 3,23% | L.R. 17/2024, agg. L.R. 3/2025 | Alta |
-| Puglia | flat per scaglione | ≤15k 1,33% / 15-28k 2,13% / 28-50k 3,23% / >50k 3,33% | Decreto Commissario ad acta n. 3/2026, L.R. 40/2015 | Alta |
-| Sardegna | flat (aliquota unica) | 1,23% su tutto il reddito | L.R. 48/2018, agg. L.R. 13/2022 | Alta — nessuna aliquota zero nonostante lo statuto speciale |
-| Sicilia | flat (aliquota unica) | 1,23% su tutto il reddito | L.R. 12/2007, agg. L.R. 15/2017 | Alta — nessuna aliquota zero nonostante lo statuto speciale |
-| Toscana | flat per scaglione | ≤15k 1,42% / 15-28k 1,43% / 28-50k 3,32% / >50k 3,33% | L.R. 48/2023 | Alta |
-| Umbria | flat con detrazione (vedi nota) | ≤28k 1,23% flat; 28-50k 3,12% flat **− 150€**; >50k 3,33% flat | L.R. 2/2025 art. 1 | Alta (aliquote nominali), media (applicabilità della clausola di esenzione maggiorazione) |
-| Valle d'Aosta | esenzione sotto soglia, poi flat | ≤15k esente (0%); >15k 1,23% sull'intero reddito | L.R. 29/2025 | Alta |
-| Provincia di Trento | esenzione sotto soglia (deduzione di base), poi flat per scaglione | ≤30k: 0€ (deduzione di base 30.000€ dalla base imponibile); >30k: ≤50k 1,23% / >50k 1,73% | L.P. 13/2019, agg. L.P. 11/2025 | Alta |
-| Provincia di Bolzano | flat con detrazione fissa | ≤50k 1,23% / >50k 1,73%, con detrazione fissa di 430,50€ per imponibile ≤90.000€ | L.P. 9/1998 art. 21/sexiesdecies | Alta (aliquote e detrazione base); semplificazione dichiarata sulla riduzione proporzionale della quota oltre 50k (non modellata) |
+| **Marche** | marginale | ≤15k 1,23% / 15-28k 1,53% / 28-50k 1,70% / >50k 1,73% | L.R. 5/2022 | Molto alta — documento ufficiale regionale con formula esplicita ("184,5 + 1,53% sulla parte eccedente 15.000") |
+| Campania | marginale | ≤15k 1,73% / 15-28k 2,96% / 28-50k 3,20% / >50k 3,33% | L.R. 4/2014, agg. L.R. 7/2022 | Media-alta — quadro giuridico D.Lgs. 68/2011 + fonte secondaria |
+| Veneto | marginale (aliquota unica: irrilevante) | 1,23% su tutto il reddito | L.R. 19/2005, agg. L.R. 30/2022 | N/A — un solo scaglione |
+| Emilia-Romagna | marginale (era flat fino al 2014) | ≤15k 1,33% / 15-28k 1,93% / 28-50k 2,78%* / >50k 3,33% | L.R. 1/2025, agg. L.R. 9/2025 | Molto alta — pagina storica ufficiale regionale documenta il passaggio dal 2015 (*fascia 28-50k in riduzione triennale, 2,78% per il 2026) |
+| Piemonte | marginale (era flat nel 2007) | ≤15k 1,62% / 15-28k 2,68% / 28-50k 3,31% / >50k 3,33% | L.R. 4/2022, agg. L.R. 16/2025 (2026-2027) | Molto alta — tabella ufficiale regionale 2026-2027 con formula marginale esplicita |
+| Abruzzo | marginale (inferito) | ≤28k 1,67% / 28-50k 2,87% / >50k 3,33% | L.R. 44/2006, agg. L.R. 9/2025 | Media — nessuna formula esplicita reperita; scaglioni introdotti solo nel 2025, quindi nati già sotto il vincolo del 2011 |
+| Molise | marginale | ≤15k 2,03% / 15-28k 2,23% / >28k 3,63% | L.R. 5/2023 + maggiorazione piano di rientro sanitario (giu. 2026, +0,30 punti) | Alta — tabella ufficiale AdE con formula esplicita; media-alta sulla tempistica d'applicazione in busta paga nel 2026 |
+| Basilicata | marginale (aliquota unica: irrilevante) | 1,23% su tutto il reddito | art. 6 D.Lgs. 68/2011 | N/A — un solo scaglione; media sulla stabilità del dato (proposta di aumento IRPEF/IRAP inviata al MEF il 15/4/2026, non ancora recepita) |
+| Calabria | marginale (aliquota unica: irrilevante) | 1,73% su tutto il reddito | L.R. 30/2002, agg. L.R. 1/2006 + D.L. 216/2011 | N/A — un solo scaglione |
+| Friuli-Venezia Giulia | marginale (rivisto) | ≤15k 0,70% / >15k 1,23% | L.R. 14/2012 art.1 c.5 | Media — un testo regionale isolato citava "sull'intero importo", ma risale al 2012 (pre-2015): stesso pattern di Emilia-Romagna/Piemonte, trattato per coerenza come marginale |
+| Liguria | marginale (rivisto) | ≤28k 1,23% / 28-50k 3,18% / >50k 3,23% | L.R. 17/2024, agg. L.R. 3/2025 | Media — nessuna formula esplicita aggiornata reperita, marginale per coerenza col quadro post-2015 |
+| Puglia | marginale | ≤15k 1,33% / 15-28k 2,13% / 28-50k 3,23% / >50k 3,33% | Decreto Commissario ad acta n. 3/2026, L.R. 40/2015 | Alta — tabella ufficiale AdE con formula esplicita (aliquote di un anno diverso, meccanismo stabile) |
+| Sardegna | marginale (aliquota unica: irrilevante) | 1,23% su tutto il reddito | L.R. 48/2018, agg. L.R. 13/2022 | N/A — un solo scaglione |
+| Sicilia | marginale (aliquota unica: irrilevante) | 1,23% su tutto il reddito | L.R. 12/2007, agg. L.R. 15/2017 | N/A — un solo scaglione |
+| Toscana | marginale | ≤15k 1,42% / 15-28k 1,43% / 28-50k 3,32% / >50k 3,33% | L.R. 48/2023 | Alta — pagina ufficiale regionale ("l'aliquota si applica separatamente a ciascuna fascia") + esempio numerico coerente |
+| Umbria | **flat sotto soglia, poi marginale** (caso speciale) | ≤28k 1,23% flat; oltre, marginale su 1,73%/3,02%/3,12%/3,33% **− 150€** tra 28k e 50k | L.R. 2/2025 art. 1 | Alta (aliquote), media (applicabilità della clausola di esenzione maggiorazione — vedi nota) |
+| Valle d'Aosta | esenzione sotto soglia, poi flat | ≤15k esente (0%); >15k 1,23% sull'intero reddito | L.R. 29/2025 | Alta — un solo scaglione sopra soglia, non riguardato dal vincolo di marginalità (che si applica a scaglioni multipli) |
+| Provincia di Trento | esenzione sotto soglia (deduzione di base), poi marginale | ≤30k: 0€ (deduzione di base 30.000€ dalla base imponibile); >30k: marginale su 1,23%/1,73% | L.P. 13/2019, agg. L.P. 11/2025 | Media — meccanismo sopra soglia trattato come marginale per coerenza, non verificato specificamente per la provincia autonoma |
+| Provincia di Bolzano | marginale con detrazione fissa | marginale su 1,23%/1,73%, con detrazione fissa di 430,50€ per imponibile ≤90.000€ | L.P. 9/1998 art. 21/sexiesdecies | Media — idem sopra; semplificazione dichiarata sulla riduzione proporzionale della quota oltre 50k (non modellata) |
 
-**Nota sulla Umbria**: la legge prevede che le maggiorazioni sui primi due scaglioni non si applichino se il reddito imponibile complessivo è ≤28.000€ — in tal caso resta la sola aliquota base 1,23% (flat sull'intero reddito), invece delle aliquote piene 1,73%/3,02%. Il prototipo implementa questa lettura; è dichiarata come non ulteriormente verificata oltre la fonte di legge primaria.
+**Nota sulla Umbria**: la legge prevede che le maggiorazioni sui primi due scaglioni non si applichino se il reddito imponibile complessivo è ≤28.000€ — in tal caso resta la sola aliquota base 1,23% (flat sull'intero reddito), invece delle aliquote piene 1,73%/3,02%. Oltre 28.000€, si applicano le aliquote piene con calcolo marginale (coerente col quadro generale), con una detrazione fissa di 150€ per chi ha imponibile tra 28.001€ e 50.000€. Il prototipo implementa questa lettura; è dichiarata come non ulteriormente verificata oltre la fonte di legge primaria.
 
 ### 9a-quater. Lazio — caso speciale ibrido (verificato su PDF ufficiale)
 
@@ -236,7 +238,7 @@ L.R. Lazio 20/2025 art. 2, anno d'imposta 2026; testo: *"per i soggetti con un r
 
 ### 9b. Addizionale comunale IRPEF — meccanismo e comuni coperti
 
-**Conferma normativa**: ogni comune italiano (quasi 7.900) delibera **autonomamente** la propria aliquota di addizionale comunale IRPEF, entro un tetto di legge dello **0,8%** (0,9% solo per Roma Capitale dal 2011; i comuni in dissesto o piano di riequilibrio finanziario pluriennale possono derogare fino a +0,4 punti), con facoltà di introdurre una propria soglia di esenzione dal 2007 (fonte: Dipartimento delle Finanze MEF, pagina "Disciplina del tributo" — D.Lgs. 360/1998 art. 1). L'esenzione è una **soglia, non una franchigia**: superata, l'aliquota si applica sull'**intero** imponibile, non solo sulla parte eccedente — lo stesso meccanismo "flat" già descritto per molte addizionali regionali (§9a).
+**Conferma normativa**: ogni comune italiano (quasi 7.900) delibera **autonomamente** la propria aliquota di addizionale comunale IRPEF, entro un tetto di legge dello **0,8%** (0,9% solo per Roma Capitale dal 2011; i comuni in dissesto o piano di riequilibrio finanziario pluriennale possono derogare fino a +0,4 punti), con facoltà di introdurre una propria soglia di esenzione dal 2007 (fonte: Dipartimento delle Finanze MEF, pagina "Disciplina del tributo" — D.Lgs. 360/1998 art. 1). L'esenzione è una **soglia, non una franchigia**: superata, l'aliquota si applica sull'**intero** imponibile, non solo sulla parte eccedente. Questo è un tributo diverso dall'addizionale regionale (disciplinato dal D.Lgs. 360/1998, non dal D.Lgs. 68/2011 di §9a): il vincolo di marginalità del 2015 riguarda solo le regioni, non i comuni, quindi il meccanismo "soglia flat" resta legittimo qui anche se ormai raro per l'addizionale regionale.
 
 Data l'impossibilità pratica di censire quasi 7.900 comuni, il prototipo usa un **set curato di 21 comuni** (un capoluogo per regione + le due province autonome), con override manuale sempre disponibile per qualunque altro comune. Fonti incrociate: portale MEF, bozza elenco annuale addizionale comunale dell'Agenzia delle Entrate (versione 24/03/2026), siti istituzionali comunali.
 

@@ -629,7 +629,7 @@
                 inputmode="decimal"
                 min="0"
                 max="5"
-                step="0.01"
+                step="any"
                 value="0.8"
                 aria-describedby="comune-help">
               <span class="suffix" aria-hidden="true">%</span>
@@ -645,10 +645,10 @@
                 type="number"
                 id="comuneEsenzione"
                 name="comuneEsenzione"
-                inputmode="numeric"
+                inputmode="decimal"
                 min="0"
                 max="200000"
-                step="500"
+                step="any"
                 value="23000">
             </div>
             <span class="field-help">Sotto questa soglia l'addizionale comunale non è dovuta (soglia, non franchigia: superata, si applica sull'intero imponibile).</span>
@@ -764,11 +764,14 @@ const RULES_2026 = {
   // commento su calcAddizionaleRegionale per i tipi gestiti).
   addizionaleRegionale: {
     Lombardia: {
-      // Marginale confermato da istruzioni storiche Agenzia Entrate quadro
-      // RV (formula "185,92 + 1,30% sulla parte che eccede 15.493,71") — una
-      // delle sole due eccezioni marginali storicamente documentate insieme
-      // alle Marche. È anche il caso verificato bit-a-bit in RICERCA-NORMATIVA
-      // §12 (RAL 30.000 → 377,94€ di addizionale).
+      // Marginale: confermato da istruzioni storiche Agenzia Entrate quadro
+      // RV (formula "185,92 + 1,30% sulla parte che eccede 15.493,71") e
+      // dal D.Lgs. 68/2011 art. 6 c.4, pienamente operativo dal 2015, che
+      // impone alle regioni aliquote "differenziate e crescenti" allineate
+      // agli scaglioni IRPEF nazionali — di fatto un mandato al calcolo
+      // marginale per tutte le regioni con aliquote a scaglioni (vedi nota
+      // generale sotto e RICERCA-NORMATIVA §9a). È anche il caso verificato
+      // bit-a-bit in RICERCA-NORMATIVA §12 (RAL 30.000 → 377,94€).
       tipo: "marginale",
       fonte: "L.R. 10/2003 art. 72, agg. L.R. 5/2022 — anno d'imposta 2026",
       scaglioni: [
@@ -778,21 +781,33 @@ const RULES_2026 = {
         { fino: Infinity, aliquota: 0.0173 },
       ],
     },
+    // NOTA GENERALE — perché quasi tutte le regioni sotto sono "marginale":
+    // il D.Lgs. 68/2011 art. 6 c.4 impone, dal periodo d'imposta 2015, che le
+    // aliquote regionali differenziate per scaglioni siano allineate e
+    // progressive come l'IRPEF nazionale. Un vecchio meccanismo "flat per
+    // scaglione" (individua la fascia, applica quell'aliquota all'intero
+    // reddito) era diffuso fino al 2014 — confermato per Emilia-Romagna e
+    // Piemonte da pagine storiche ufficiali delle rispettive regioni, che
+    // documentano esplicitamente il passaggio al marginale dal 2015 — ma è
+    // stato dismesso dalla maggior parte delle regioni da allora. Restano
+    // eccezioni verificate: Lazio e Umbria (flat solo sotto una soglia, poi
+    // marginale), Valle d'Aosta e Provincia di Trento (esenzione sotto
+    // soglia). Vedi RICERCA-NORMATIVA §9a per fonti complete per regione.
     Lazio: {
-      tipo: "lazioSpeciale",
-      fonte: "L.R. Lazio 20/2025 art. 2 — anno d'imposta 2026 (PDF ufficiale Regione Lazio)",
+      // Caso speciale ibrido, verificato su PDF ufficiale della Regione e
+      // su un confronto numerico con un calcolatore esterno indipendente
+      // (RAL 35.000 → ~818€, che ha anche permesso di correggere un errore
+      // di implementazione iniziale — vedi RICERCA-NORMATIVA §9a-quater).
       // Testo ufficiale: "per i soggetti con reddito imponibile fino a
       // 28.000,00 euro, l'aliquota è determinata in misura pari all'1,73%"
       // — sotto i 28.000€ è quindi un'aliquota FLAT sull'intero imponibile
-      // (non a scaglioni). Oltre i 28.000€ il testo non estende più il
-      // trattamento flat: si applica la tabella ordinaria a scaglioni
-      // (15.000€ a 1,73% + eccedenza a 3,33%, marginale come l'IRPEF
-      // nazionale), con una detrazione fissa di 60€ per chi ha imponibile
-      // tra 28.001€ e 30.000€ a parziale smorzamento del gradino.
-      // Verificato incrociando il PDF ufficiale con un secondo calcolatore
-      // online indipendente (RAL 35.000 → ~818€ di addizionale, coerente
-      // con questa lettura marginale oltre soglia — vedi RICERCA-NORMATIVA
-      // §9a-bis per il confronto completo).
+      // (clausola di favore esplicita). Oltre i 28.000€ il testo non estende
+      // più il trattamento flat: si torna al calcolo marginale ordinario
+      // (15.000€ a 1,73% + eccedenza a 3,33%), con una detrazione fissa di
+      // 60€ per chi ha imponibile tra 28.001€ e 30.000€ a smorzamento del
+      // gradino tra i due regimi.
+      tipo: "flatSottoSogliaPoiMarginale",
+      fonte: "L.R. Lazio 20/2025 art. 2 — anno d'imposta 2026 (PDF ufficiale Regione Lazio)",
       sogliaFlat: 28000,
       aliquotaFlat: 0.0173,
       scaglioniOltreSoglia: [
@@ -802,7 +817,7 @@ const RULES_2026 = {
       detrazioneTransitoria: { da: 28000, a: 30000, importo: 60 },
     },
     Campania: {
-      tipo: "flatPerScaglione",
+      tipo: "marginale",
       fonte: "L.R. Campania 4/2014, agg. L.R. 7/2022 — vigente 2026",
       scaglioni: [
         { fino: 15000, aliquota: 0.0173 },
@@ -812,17 +827,19 @@ const RULES_2026 = {
       ],
     },
     Veneto: {
-      tipo: "flatPerScaglione", // aliquota unica: un solo scaglione infinito
+      tipo: "marginale", // aliquota unica: un solo scaglione, marginale e flat coincidono
       fonte: "L.R. 19/2005 art.1 c.5, agg. L.R. 30/2022 — anno d'imposta 2026",
       scaglioni: [{ fino: Infinity, aliquota: 0.0123 }],
     },
     "Emilia-Romagna": {
-      tipo: "flatPerScaglione",
-      // Storicamente confermata flat da istruzioni Agenzia Entrate quadro RV
-      // ("l'aliquota... si applica sull'intero ammontare di reddito e non
-      // solo sulla parte che eccede [soglia]") — meccanismo stabile, aliquote
-      // aggiornate al 2026.
-      fonte: "L.R. 1/2025, agg. L.R. 9/2025 — anno d'imposta 2026",
+      // Marginale dal 2015: pagina storica ufficiale della Regione documenta
+      // esplicitamente che fino al 2014 l'aliquota si applicava "sull'intero
+      // reddito imponibile e non per scaglioni come l'Irpef", ma dal 2015
+      // (D.Lgs. 68/2011 art. 6 c.4) è passata al calcolo marginale, tuttora
+      // in vigore. Le aliquote 2026 sono aggiornate; il meccanismo NON è più
+      // quello (flat) descritto in documenti Agenzia Entrate anteriori al 2015.
+      tipo: "marginale",
+      fonte: "L.R. 1/2025, agg. L.R. 9/2025 — anno d'imposta 2026 (marginale dal 2015, fonte: pagina storica ufficiale regione.emilia-romagna.it)",
       scaglioni: [
         { fino: 15000, aliquota: 0.0133 },
         { fino: 28000, aliquota: 0.0193 },
@@ -831,10 +848,12 @@ const RULES_2026 = {
       ],
     },
     Piemonte: {
-      tipo: "flatPerScaglione",
-      // Storicamente confermata flat da istruzioni Agenzia Entrate quadro RV
-      // — vedi nota Emilia-Romagna.
-      fonte: "L.R. 4/2022, agg. L.R. 16/2025 — anni d'imposta 2026-2027",
+      // Marginale, confermato da documento ufficiale regionale "Modalità di
+      // calcolo... anni d'imposta 2026 e 2027" con formula esplicita
+      // "€591,40 + 3,31% sulla parte eccedente €28.000" ecc. (era flat nel
+      // 2007, passata a marginale dal 2015 come Emilia-Romagna).
+      tipo: "marginale",
+      fonte: "L.R. 4/2022, agg. L.R. 16/2025 — anni d'imposta 2026-2027 (tabella ufficiale regionale, formula marginale esplicita)",
       scaglioni: [
         { fino: 15000, aliquota: 0.0162 },
         { fino: 28000, aliquota: 0.0268 },
@@ -843,13 +862,11 @@ const RULES_2026 = {
       ],
     },
     Marche: {
-      // ⚠️ Marginale (non flat): le istruzioni storiche Agenzia Entrate
-      // quadro RV riportano esplicitamente per le Marche la formula
-      // "importo fisso + % sulla parte eccedente" (marginale), la stessa
-      // usata per la Lombardia — le Marche sono una delle due sole eccezioni
-      // marginali storicamente documentate.
+      // Marginale, confermato da documento ufficiale regionale con formula
+      // esplicita "184,5 + 1,53% sulla parte eccedente 15.000,00" — identica
+      // struttura dal 2007 (istruzioni storiche AdE) a oggi (L.R. 5/2022).
       tipo: "marginale",
-      fonte: "L.R. 23/03/2022 n. 5 — anno d'imposta 2026 (meccanismo marginale, cfr. istruzioni AdE quadro RV)",
+      fonte: "L.R. 23/03/2022 n. 5 — anno d'imposta 2026 (documento ufficiale regionale, formula marginale esplicita)",
       scaglioni: [
         { fino: 15000, aliquota: 0.0123 },
         { fino: 28000, aliquota: 0.0153 },
@@ -858,8 +875,13 @@ const RULES_2026 = {
       ],
     },
     Abruzzo: {
-      tipo: "flatPerScaglione",
-      fonte: "L.R. 44/2006, agg. L.R. 9/2025 — anno d'imposta 2026",
+      // Marginale per inferenza dal quadro giuridico (D.Lgs. 68/2011 art. 6
+      // c.4): l'Abruzzo aveva aliquota unica fino al 2024 e ha introdotto i
+      // primi scaglioni differenziati solo nel 2025, quindi è nato già sotto
+      // il vincolo del calcolo marginale. Nessun documento con formula
+      // esplicita reperito — confidenza media sul meccanismo (aliquote alte).
+      tipo: "marginale",
+      fonte: "L.R. 44/2006, agg. L.R. 9/2025 — anno d'imposta 2026 (meccanismo inferito dal quadro giuridico, non da formula esplicita)",
       scaglioni: [
         { fino: 28000, aliquota: 0.0167 },
         { fino: 50000, aliquota: 0.0287 },
@@ -867,9 +889,11 @@ const RULES_2026 = {
       ],
     },
     Molise: {
-      tipo: "flatPerScaglione",
+      // Marginale, confermato da tabella ufficiale Agenzia Entrate con
+      // formula esplicita ("304,5 + 2,23% sulla parte eccedente 15.000").
       // Aliquote 2026 post-maggiorazione da piano di rientro sanitario
       // (delibera pubblicata 19/06/2026, +0,30 punti su ogni fascia).
+      tipo: "marginale",
       fonte: "L.R. 5/2023, maggiorazione piano di rientro sanitario 2026",
       scaglioni: [
         { fino: 15000, aliquota: 0.0203 },
@@ -878,27 +902,34 @@ const RULES_2026 = {
       ],
     },
     Basilicata: {
-      tipo: "flatPerScaglione", // aliquota unica
+      tipo: "marginale", // aliquota unica: un solo scaglione, marginale e flat coincidono
       fonte: "art. 6 D.Lgs. 68/2011 e art. 50 D.Lgs. 446/1997 — anno d'imposta 2026",
       scaglioni: [{ fino: Infinity, aliquota: 0.0123 }],
     },
     Calabria: {
-      tipo: "flatPerScaglione", // aliquota unica
+      tipo: "marginale", // aliquota unica
       fonte: "L.R. 30/2002, agg. L.R. 1/2006 e D.L. 216/2011 — anno d'imposta 2026",
       scaglioni: [{ fino: Infinity, aliquota: 0.0173 }],
     },
     "Friuli-Venezia Giulia": {
-      // Testo ufficiale: "per reddito imponibile superiore a euro 15.000
-      // l'aliquota è pari a 1,23% sull'intero importo" — flat esplicito.
-      tipo: "flatPerScaglione",
-      fonte: "L.R. 14/2012, art. 1 c.5 — anno d'imposta 2026",
+      // Marginale: un testo regionale isolato citava "sull'intero importo"
+      // per la fascia >15.000€, ma risale a una L.R. del 2012 (pre-2015) —
+      // stesso pattern di Emilia-Romagna/Piemonte, dove un meccanismo flat
+      // pre-2015 è stato superato dal vincolo del D.Lgs. 68/2011. Trattata
+      // per coerenza come marginale; non trovata una formula esplicita
+      // aggiornata al 2026 (confidenza media sul meccanismo).
+      tipo: "marginale",
+      fonte: "L.R. 14/2012 art. 1 c.5 — anno d'imposta 2026 (meccanismo rivisto a marginale per coerenza col quadro post-2015)",
       scaglioni: [
         { fino: 15000, aliquota: 0.007 },
         { fino: Infinity, aliquota: 0.0123 },
       ],
     },
     Liguria: {
-      tipo: "flatPerScaglione",
+      // Marginale per coerenza col quadro giuridico post-2015 (vedi nota
+      // Friuli-Venezia Giulia); non trovata una formula esplicita aggiornata
+      // al 2026 — confidenza media sul meccanismo, alta sulle aliquote.
+      tipo: "marginale",
       fonte: "L.R. 17/2024, agg. L.R. 3/2025 — anni d'imposta 2025-2026",
       scaglioni: [
         { fino: 28000, aliquota: 0.0123 },
@@ -907,7 +938,10 @@ const RULES_2026 = {
       ],
     },
     Puglia: {
-      tipo: "flatPerScaglione",
+      // Marginale, confermato da tabella ufficiale Agenzia Entrate con
+      // formula esplicita ("199,5 + 1,43% sulla parte eccedente 15.000",
+      // aliquote di un anno diverso ma meccanismo stabile).
+      tipo: "marginale",
       fonte: "Decreto Commissario ad acta n. 3/2026, L.R. 40/2015 — anno d'imposta 2026",
       scaglioni: [
         { fino: 15000, aliquota: 0.0133 },
@@ -917,18 +951,21 @@ const RULES_2026 = {
       ],
     },
     Sardegna: {
-      tipo: "flatPerScaglione", // aliquota unica
+      tipo: "marginale", // aliquota unica
       fonte: "L.R. 48/2018, agg. L.R. 13/2022 — anno d'imposta 2026",
       scaglioni: [{ fino: Infinity, aliquota: 0.0123 }],
     },
     Sicilia: {
-      tipo: "flatPerScaglione", // aliquota unica
+      tipo: "marginale", // aliquota unica
       fonte: "L.R. 12/2007, agg. L.R. 15/2017 — anno d'imposta 2026",
       scaglioni: [{ fino: Infinity, aliquota: 0.0123 }],
     },
     Toscana: {
-      tipo: "flatPerScaglione",
-      fonte: "L.R. 48/2023 — anno d'imposta 2026",
+      // Marginale, confermato da pagina ufficiale regionale ("calcolo da
+      // effettuarsi per scaglioni di reddito... l'aliquota si applica
+      // separatamente a ciascuna fascia") e da un esempio numerico coerente.
+      tipo: "marginale",
+      fonte: "L.R. 48/2023 — anno d'imposta 2026 (pagina ufficiale regionale, meccanismo marginale esplicito)",
       scaglioni: [
         { fino: 15000, aliquota: 0.0142 },
         { fino: 28000, aliquota: 0.0143 },
@@ -937,23 +974,30 @@ const RULES_2026 = {
       ],
     },
     Umbria: {
-      // Le maggiorazioni sui primi due scaglioni non si applicano se il
-      // reddito imponibile complessivo è ≤ 28.000€ (in tal caso resta la
-      // sola aliquota base 1,23%, flat); oltre 28.000€ si applicano le
-      // aliquote piene (comprensive di maggiorazione), con una detrazione
-      // fissa di 150€ per chi ha imponibile tra 28.001€ e 50.000€.
-      tipo: "flatPerScaglioneConDetrazione",
+      // Caso speciale ibrido (stessa struttura del Lazio): le maggiorazioni
+      // sui primi due scaglioni non si applicano se il reddito imponibile
+      // complessivo è ≤ 28.000€ (in tal caso resta la sola aliquota base
+      // 1,23%, flat sull'intero imponibile); oltre 28.000€ si applica il
+      // calcolo marginale ordinario con le aliquote piene (comprensive di
+      // maggiorazione), con una detrazione fissa di 150€ per chi ha
+      // imponibile tra 28.001€ e 50.000€.
+      tipo: "flatSottoSogliaPoiMarginale",
       fonte: "L.R. 2/2025 art. 1 — anno d'imposta 2026",
-      scaglioni: [
-        { fino: 28000, aliquota: 0.0123 },
+      sogliaFlat: 28000,
+      aliquotaFlat: 0.0123,
+      scaglioniOltreSoglia: [
+        { fino: 15000, aliquota: 0.0173 },
+        { fino: 28000, aliquota: 0.0302 },
         { fino: 50000, aliquota: 0.0312 },
         { fino: Infinity, aliquota: 0.0333 },
       ],
-      detrazione: { da: 28000, a: 50000, importo: 150 },
+      detrazioneTransitoria: { da: 28000, a: 50000, importo: 150 },
     },
     "Valle d'Aosta": {
       // Esenzione totale sotto 15.000€; oltre, aliquota flat sull'intero
-      // imponibile (non solo sull'eccedenza).
+      // imponibile (non solo sull'eccedenza) — un solo scaglione sopra
+      // soglia, quindi non riguardato dal vincolo di marginalità del D.Lgs.
+      // 68/2011 (che si applica a scaglioni multipli differenziati).
       tipo: "sogliaEsenzione",
       fonte: "L.R. 29/2025 — anno d'imposta 2026",
       soglia: 15000,
@@ -962,19 +1006,21 @@ const RULES_2026 = {
     },
     "Provincia di Trento": {
       // Deduzione di base di 30.000€ dalla base imponibile per chi ha
-      // reddito imponibile ≤ 30.000€: di fatto nessuna addizionale dovuta
-      // in quella fascia. Oltre, si applicano gli scaglioni ordinari.
+      // reddito imponibile ≤ 30.000€: di fatto nessuna addizionale dovuta in
+      // quella fascia. Oltre, due scaglioni: trattati come marginale per
+      // coerenza col quadro generale (nessuna verifica diretta specifica
+      // per la provincia autonoma).
       tipo: "sogliaEsenzione",
       fonte: "L.P. 13/2019, agg. L.P. 11/2025 — anno d'imposta 2026",
       soglia: 30000,
-      modalitaSopra: "flatPerScaglione",
+      modalitaSopra: "marginale",
       scaglioni: [
         { fino: 50000, aliquota: 0.0123 },
         { fino: Infinity, aliquota: 0.0173 },
       ],
     },
     "Provincia di Bolzano": {
-      tipo: "flatPerScaglioneConDetrazione",
+      tipo: "marginaleConDetrazione",
       fonte: "L.P. 9/1998 art. 21/sexiesdecies — anno d'imposta 2026",
       scaglioni: [
         { fino: 50000, aliquota: 0.0123 },
@@ -1027,8 +1073,11 @@ const RULES_2026 = {
 
 // Applica un set di scaglioni MARGINALI (come l'IRPEF nazionale): ogni
 // fascia di reddito paga solo la propria aliquota sulla quota di reddito
-// che vi rientra. Usata per l'IRPEF e per le (poche) regioni che adottano
-// lo stesso meccanismo (Lombardia, Marche — vedi RICERCA-NORMATIVA §9a).
+// che vi rientra. Usata per l'IRPEF nazionale e per la maggior parte delle
+// regioni: il D.Lgs. 68/2011 art. 6 c.4, pienamente operativo dal 2015,
+// impone aliquote regionali "differenziate e crescenti" allineate agli
+// scaglioni IRPEF nazionali — di fatto un mandato al calcolo marginale
+// (vedi RICERCA-NORMATIVA §9a per la scoperta e le fonti).
 function calcScaglioni(base, scaglioni) {
   let imposta = 0;
   let sogliaPrecedente = 0;
@@ -1039,21 +1088,6 @@ function calcScaglioni(base, scaglioni) {
     sogliaPrecedente = fascia.fino;
   }
   return imposta;
-}
-
-// Applica un set di scaglioni FLAT (meccanismo più diffuso per le addizionali
-// regionali/comunali italiane, confermato da istruzioni ufficiali Agenzia
-// Entrate quadro RV: "l'aliquota... si applica sull'intero ammontare di
-// reddito e non solo sulla parte che eccede [soglia]"): si individua la
-// fascia di appartenenza e la sua aliquota si applica all'INTERO importo,
-// non solo alla quota eccedente. Genera "salti" alle soglie: è normativo,
-// non un errore di arrotondamento (coerente con la soglia di esenzione
-// comunale, anch'essa "soglia, non franchigia" — RICERCA-NORMATIVA §9b).
-function calcFlatPerScaglione(base, scaglioni) {
-  for (const fascia of scaglioni) {
-    if (base <= fascia.fino) return base * fascia.aliquota;
-  }
-  return base * scaglioni[scaglioni.length - 1].aliquota;
 }
 
 // §3 — contributi previdenziali INPS a carico del dipendente.
@@ -1127,17 +1161,24 @@ function calcTrattamentoIntegrativo(rc, irpefLorda, detrazioneLavoro) {
 }
 
 // §9a — addizionale regionale. Il meccanismo NON è uniforme su tutto il
-// territorio: ogni regione lo fissa nella propria legge. Sei varianti
+// territorio, ma dal 2015 (D.Lgs. 68/2011 art. 6 c.4) la stragrande
+// maggioranza delle regioni usa il calcolo MARGINALE, come l'IRPEF
+// nazionale — un vecchio meccanismo "flat" (aliquota dello scaglione di
+// appartenenza sull'intero reddito) era diffuso fino al 2014 ma è stato
+// da allora abbandonato dalla maggior parte delle regioni (confermato per
+// Emilia-Romagna e Piemonte da fonti storiche ufficiali). Quattro varianti
 // gestite (vedi RICERCA-NORMATIVA §9a per fonti e dettagli per regione):
-//  - "marginale": a scaglioni progressivi come l'IRPEF (Lombardia, Marche)
-//  - "flatPerScaglione": aliquota dello scaglione di appartenenza applicata
-//    all'intero imponibile (la maggioranza delle regioni)
-//  - "flatPerScaglioneConDetrazione": come sopra, con una detrazione fissa
-//    in una fascia di reddito specifica (Umbria, PA Bolzano)
+//  - "marginale": a scaglioni progressivi come l'IRPEF (quasi tutte le
+//    regioni, incluse quelle ad aliquota unica dove la distinzione non ha
+//    effetto pratico)
+//  - "flatSottoSogliaPoiMarginale": flat sull'intero reddito sotto una
+//    soglia (clausola di favore), marginale oltre, con detrazione di
+//    raccordo — Lazio (verificato su PDF ufficiale + confronto esterno) e
+//    Umbria (stessa struttura)
 //  - "sogliaEsenzione": nessuna addizionale sotto soglia, poi flat o
-//    flatPerScaglione (Valle d'Aosta, PA Trento)
-//  - "lazioSpeciale": flat sotto soglia, marginale oltre, con detrazione
-//    transitoria — caso unico verificato su PDF ufficiale (vedi §9a-bis)
+//    marginale (Valle d'Aosta, Provincia di Trento)
+//  - "marginaleConDetrazione": marginale con una detrazione fissa in una
+//    fascia di reddito (Provincia di Bolzano)
 function calcAddizionaleRegionale(regione, imponibileFiscale, rules) {
   const config = rules.addizionaleRegionale[regione];
   if (!config) throw new Error(`Regione non censita nel set curato: ${regione}`);
@@ -1146,11 +1187,8 @@ function calcAddizionaleRegionale(regione, imponibileFiscale, rules) {
     case "marginale":
       return calcScaglioni(imponibileFiscale, config.scaglioni);
 
-    case "flatPerScaglione":
-      return calcFlatPerScaglione(imponibileFiscale, config.scaglioni);
-
-    case "flatPerScaglioneConDetrazione": {
-      const imposta = calcFlatPerScaglione(imponibileFiscale, config.scaglioni);
+    case "marginaleConDetrazione": {
+      const imposta = calcScaglioni(imponibileFiscale, config.scaglioni);
       const { da, a, importo } = config.detrazione;
       const sopraLimiteInferiore = da == null || imponibileFiscale > da;
       if (sopraLimiteInferiore && imponibileFiscale <= a) {
@@ -1163,9 +1201,9 @@ function calcAddizionaleRegionale(regione, imponibileFiscale, rules) {
       if (imponibileFiscale <= config.soglia) return 0;
       return config.modalitaSopra === "flat"
         ? imponibileFiscale * config.aliquotaFlat
-        : calcFlatPerScaglione(imponibileFiscale, config.scaglioni);
+        : calcScaglioni(imponibileFiscale, config.scaglioni);
 
-    case "lazioSpeciale": {
+    case "flatSottoSogliaPoiMarginale": {
       if (imponibileFiscale <= config.sogliaFlat) {
         return imponibileFiscale * config.aliquotaFlat;
       }
@@ -1183,10 +1221,13 @@ function calcAddizionaleRegionale(regione, imponibileFiscale, rules) {
 }
 
 // §9b — addizionale comunale: soglia di esenzione (non franchigia — superata,
-// l'aliquota si applica sull'intero imponibile, coerente col meccanismo
-// "flatPerScaglione" sopra). Aliquota e soglia sono parametri configurabili
-// dall'utente, precompilati in base al comune scelto nel form (set curato
-// di capoluoghi in RULES_2026.comuni) con override sempre libero.
+// l'aliquota si applica sull'intero imponibile: un'addizionale locale può
+// legittimamente essere "flat sopra soglia" anche se l'addizionale
+// regionale, dal 2015, è quasi sempre marginale — sono due tributi diversi,
+// disciplinati da leggi diverse, D.Lgs. 360/1998 per il comunale). Aliquota
+// e soglia sono parametri configurabili dall'utente, precompilati in base
+// al comune scelto nel form (set curato di capoluoghi in RULES_2026.comuni)
+// con override sempre libero.
 function calcAddizionaleComunale(imponibileFiscale, aliquotaComunale, esenzioneComunale) {
   return imponibileFiscale > esenzioneComunale ? imponibileFiscale * aliquotaComunale : 0;
 }

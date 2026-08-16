@@ -10,9 +10,11 @@ Prototipo web che calcola lo stipendio netto annuo e mensile a partire dalla RAL
 
 ## Cosa fa
 
-1. Inserisci RAL, mensilità (12/13/14), tipo di contratto (privato/pubblico/apprendistato), regione di residenza e, se vuoi, l'aliquota/soglia dell'addizionale comunale.
+1. Inserisci RAL, mensilità (12/13/14), tipo di contratto (privato/pubblico/apprendistato), regione e comune di residenza.
 2. Premi **"Calcola il tuo netto"**.
 3. Vedi netto annuo, netto mensile, aliquota effettiva e la tabella a cascata con ogni trattenuta e ogni bonus, dal lordo al netto.
+
+Il caso di riferimento resta **Milano/Lombardia** (l'esempio della traccia originale), ma il calcolatore copre **tutte le regioni italiane** (incluse le due province autonome di Trento e Bolzano) per l'addizionale regionale, e un comune di riferimento per regione per l'addizionale comunale, con override manuale sempre disponibile per qualunque altro comune.
 
 ## Perché single-file
 
@@ -32,7 +34,7 @@ RAL
  − Detrazione lavoro dipendente (art. 13 TUIR)
  − Ulteriore detrazione "taglio cuneo" (L. 207/2024, fascia 20-40k)
  = IRPEF netta (mai negativa)
- − Addizionale regionale (progressiva o flat a soglie, a seconda della regione)
+ − Addizionale regionale (il meccanismo dipende dalla regione: marginale, flat per scaglione o caso speciale — vedi sotto)
  − Addizionale comunale (soglia di esenzione configurabile)
  + Trattamento integrativo, se spettante (DL 3/2020)
  + Somma cuneo fiscale esente, se spettante (L. 207/2024, RC ≤ 20.000€)
@@ -41,20 +43,43 @@ RAL
 
 Ogni funzione nello `<script>` di `index.html` porta un commento con l'articolo di legge o la circolare di riferimento. La funzione centrale è `calcolaNetto(input)`: prende RAL, mensilità, contratto, regione e i parametri comunali, e restituisce un oggetto con **tutte** le voci intermedie (è quello che popola la tabella a cascata).
 
-### Regioni coperte
+### Regioni coperte — tutte le 20 regioni italiane + 2 province autonome
 
-Set curato di 6 regioni, scelto per limitare la ricerca senza sacrificare correttezza (vedi `docs/RICERCA-NORMATIVA.md` §9a per fonti e dettagli):
+L'addizionale regionale IRPEF **non usa un unico meccanismo su tutto il territorio**: ogni regione lo fissa nella propria legge, e sono stati trovati (con fonte primaria) tre meccanismi diversi:
 
-| Regione | Tipo di calcolo | Aliquota |
+- **Marginale** — come l'IRPEF nazionale, a scaglioni progressivi (ogni fascia paga solo la propria aliquota). Confermato per **Lombardia** e **Marche** dalle istruzioni storiche dell'Agenzia delle Entrate (quadro RV), l'unica fonte che rende esplicito il meccanismo con una formula ("importo fisso + % sulla parte eccedente").
+- **Flat per scaglione** — si individua lo scaglione di appartenenza e la sua aliquota si applica all'**intero** reddito imponibile, non solo alla parte eccedente. È il meccanismo più diffuso; genera un "salto" di importo alle soglie, dello stesso tipo già noto per l'addizionale comunale (soglia, non franchigia).
+- **Casi speciali** — Lazio (flat sotto 28.000€, marginale oltre, con detrazione di raccordo), Umbria (flat con detrazione fissa in una fascia), Valle d'Aosta e Provincia di Trento (esenzione totale sotto soglia).
+
+| Regione / Provincia | Meccanismo | Aliquota (2026) |
 |---|---|---|
-| Lombardia | progressiva a scaglioni | 1,23% – 1,73% |
-| Lazio | flat a soglie (caso speciale, non marginale) | 1,73% / 3,33% |
-| Campania | progressiva a scaglioni | 1,73% – 3,33% |
-| Veneto | flat | 1,23% |
-| Emilia-Romagna | progressiva a scaglioni | 1,33% – 3,33% |
-| Piemonte | progressiva a scaglioni | 1,62% – 3,33% |
+| **Lombardia** (default) | marginale | 1,23% – 1,73% |
+| Lazio | flat sotto soglia poi marginale | 1,73% / 3,33% |
+| Campania | flat per scaglione | 1,73% – 3,33% |
+| Veneto | flat (aliquota unica) | 1,23% |
+| Emilia-Romagna | flat per scaglione | 1,33% – 3,33% |
+| Piemonte | flat per scaglione | 1,62% – 3,33% |
+| Marche | marginale | 1,23% – 1,73% |
+| Abruzzo | flat per scaglione | 1,67% – 3,33% |
+| Molise | flat per scaglione | 2,03% – 3,63% (aliquota più alta d'Italia) |
+| Basilicata | flat (aliquota unica) | 1,23% |
+| Calabria | flat (aliquota unica) | 1,73% |
+| Friuli-Venezia Giulia | flat per scaglione | 0,70% / 1,23% |
+| Liguria | flat per scaglione | 1,23% – 3,23% |
+| Puglia | flat per scaglione | 1,33% – 3,33% |
+| Sardegna | flat (aliquota unica) | 1,23% |
+| Sicilia | flat (aliquota unica) | 1,23% |
+| Toscana | flat per scaglione | 1,42% – 3,33% |
+| Umbria | flat con detrazione fissa | 1,23% – 3,33% |
+| Valle d'Aosta | esenzione sotto soglia, poi flat | 0% / 1,23% |
+| Provincia di Trento | esenzione sotto soglia, poi flat per scaglione | 0% / 1,23% / 1,73% |
+| Provincia di Bolzano | flat con detrazione fissa | 1,23% / 1,73% |
 
-L'addizionale **comunale** invece di un elenco di comuni usa un campo con override manuale: due input numerici (aliquota % e soglia di esenzione €), precompilati con i valori di Milano (0,8% / 23.000€) e modificabili per qualunque altro comune. È la stessa scelta pragmatica adottata dai calcolatori di riferimento analizzati in `STACK-TECNOLOGICO.md`.
+⚠️ **Nota sulla confidenza**: per Lombardia, Marche e Lazio il meccanismo è verificato su fonte primaria esplicita (istruzioni AdE o PDF regionale ufficiale) e incrociato con un calcolatore esterno indipendente. Per le altre regioni, il meccanismo "flat per scaglione" è il default desunto dalla prassi storica documentata dall'Agenzia delle Entrate (che lo conferma esplicitamente per Emilia-Romagna, Liguria, Piemonte, Umbria, Veneto, Friuli-VG) ed è stato esteso per analogia alle regioni che hanno introdotto scaglioni multipli più di recente; è una semplificazione dichiarata, non una certezza legale region-per-regione. Dettagli, fonti e livelli di confidenza per singola regione: `docs/RICERCA-NORMATIVA.md` §9a.
+
+### Comuni coperti
+
+Un capoluogo per regione (21 in totale) con addizionale comunale precompilata (aliquota + eventuale soglia di esenzione), selezionabile a cascata dopo aver scelto la regione. Per qualunque altro comune, l'opzione **"Altro comune"** lascia i due campi (aliquota % e soglia €) liberamente editabili — la stessa logica di override già usata per il preset Milano nella prima versione del prototipo. Quattro capoluoghi (Torino, Genova, Cagliari, Potenza) applicano in realtà scaglioni comunali propri più articolati: per questi si usa l'aliquota di base come approssimazione dichiarata, con invito a personalizzare per un calcolo di precisione. Trento e Bolzano non applicano addizionale comunale (0%). Fonte: Dipartimento delle Finanze MEF e Agenzia delle Entrate (elenco annuale addizionali comunali) — dettagli in `docs/RICERCA-NORMATIVA.md` §9b.
 
 ## Semplificazioni dichiarate
 
@@ -64,6 +89,8 @@ Il prototipo copre un **caso standard**: dipendente a tempo indeterminato, anno 
 - Detrazioni per carichi di famiglia (art. 12 TUIR) e oneri detraibili (art. 15 TUIR).
 - TFR, premi di produttività detassati, imposte sostitutive, regimi impatriati, bonus mamme.
 - Le aliquote contributive per contratto pubblico (8,80%) e apprendistato (5,84%) sono valori di riferimento comparativo da calcolatori esistenti, non verificati su fonte primaria con lo stesso rigore del 9,19% privato (fonte INPS/L. 335/1995).
+- Per le regioni diverse da Lombardia, Marche e Lazio, il meccanismo "flat per scaglione" dell'addizionale regionale è un default desunto per analogia (vedi sopra), non verificato testo-per-testo su ogni singola legge regionale.
+- Per i 4 comuni con scaglioni comunali propri (Torino, Genova, Cagliari, Potenza) si usa l'aliquota di base come approssimazione, non lo scaglione completo (soglie non reperite con precisione).
 
 Tutte le assunzioni sono dichiarate anche in pagina (box "assunzioni" nell'hero + disclaimer sopra il footer). Elenco completo: [`docs/RICERCA-NORMATIVA.md`](docs/RICERCA-NORMATIVA.md) §11 e §13.
 

@@ -589,13 +589,34 @@
             <label class="label-form" for="regione">Regione di residenza</label>
             <select class="select-field" id="regione" name="regione">
               <option value="Lombardia" selected>Lombardia</option>
-              <option value="Lazio">Lazio</option>
+              <option value="Abruzzo">Abruzzo</option>
+              <option value="Basilicata">Basilicata</option>
+              <option value="Calabria">Calabria</option>
               <option value="Campania">Campania</option>
-              <option value="Veneto">Veneto</option>
               <option value="Emilia-Romagna">Emilia-Romagna</option>
+              <option value="Friuli-Venezia Giulia">Friuli-Venezia Giulia</option>
+              <option value="Lazio">Lazio</option>
+              <option value="Liguria">Liguria</option>
+              <option value="Marche">Marche</option>
+              <option value="Molise">Molise</option>
               <option value="Piemonte">Piemonte</option>
+              <option value="Puglia">Puglia</option>
+              <option value="Sardegna">Sardegna</option>
+              <option value="Sicilia">Sicilia</option>
+              <option value="Toscana">Toscana</option>
+              <option value="Provincia di Trento">Provincia di Trento</option>
+              <option value="Provincia di Bolzano">Provincia di Bolzano</option>
+              <option value="Umbria">Umbria</option>
+              <option value="Valle d'Aosta">Valle d'Aosta</option>
+              <option value="Veneto">Veneto</option>
             </select>
             <span class="field-help">Determina l'aliquota di addizionale regionale IRPEF applicata.</span>
+          </div>
+
+          <div class="field">
+            <label class="label-form" for="comune">Comune di residenza</label>
+            <select class="select-field" id="comune" name="comune"></select>
+            <span class="field-help" id="comune-select-help">Precompila aliquota e soglia dell'addizionale comunale. Scegli "Altro comune" per inserirle a mano.</span>
           </div>
 
           <div class="field">
@@ -613,7 +634,7 @@
                 aria-describedby="comune-help">
               <span class="suffix" aria-hidden="true">%</span>
             </div>
-            <span class="field-help" id="comune-help">Preset: Milano (0,8%). Modificala per il tuo comune di residenza.</span>
+            <span class="field-help" id="comune-help">Precompilata dal comune scelto sopra. Puoi modificarla liberamente.</span>
           </div>
 
           <div class="field">
@@ -630,7 +651,7 @@
                 step="500"
                 value="23000">
             </div>
-            <span class="field-help">Sotto questa soglia l'addizionale comunale non è dovuta (0,8% / 23.000€ = preset Milano).</span>
+            <span class="field-help">Sotto questa soglia l'addizionale comunale non è dovuta (soglia, non franchigia: superata, si applica sull'intero imponibile).</span>
           </div>
 
         </div>
@@ -737,14 +758,18 @@ const RULES_2026 = {
     { fino: Infinity, aliquota: 0.43 },
   ],
 
-  // §9a RICERCA-NORMATIVA — addizionale regionale IRPEF, set curato di 6
-  // regioni (Lombardia + 5 principali). Due forme normative diverse:
-  //  - "progressiva": scaglioni marginali (come l'IRPEF nazionale)
-  //  - "flatSoglie": aliquota unica sull'intero imponibile, applicata in
-  //    base alla fascia di reddito complessivo (usata dal Lazio dal 2026)
+  // §9a RICERCA-NORMATIVA — addizionale regionale IRPEF, tutte le 20 regioni
+  // italiane (+ le 2 province autonome di Trento e Bolzano). Il meccanismo
+  // di calcolo NON è uniforme: ogni ente lo fissa nella propria legge (vedi
+  // commento su calcAddizionaleRegionale per i tipi gestiti).
   addizionaleRegionale: {
     Lombardia: {
-      tipo: "progressiva",
+      // Marginale confermato da istruzioni storiche Agenzia Entrate quadro
+      // RV (formula "185,92 + 1,30% sulla parte che eccede 15.493,71") — una
+      // delle sole due eccezioni marginali storicamente documentate insieme
+      // alle Marche. È anche il caso verificato bit-a-bit in RICERCA-NORMATIVA
+      // §12 (RAL 30.000 → 377,94€ di addizionale).
+      tipo: "marginale",
       fonte: "L.R. 10/2003 art. 72, agg. L.R. 5/2022 — anno d'imposta 2026",
       scaglioni: [
         { fino: 15000, aliquota: 0.0123 },
@@ -754,21 +779,30 @@ const RULES_2026 = {
       ],
     },
     Lazio: {
-      tipo: "flatSoglie",
-      fonte: "L.R. Lazio 20/2025 art. 2 — anno d'imposta 2026",
-      // Sotto i 28.000€ l'aliquota è unica e flat sull'intero imponibile
-      // (non a scaglioni). Tra 28.001 e 30.000€ una detrazione fissa di 60€
-      // smorza parzialmente il salto alla soglia; oltre 30.000€ si applica
-      // il 3,33% pieno. Il "salto" residuo alle soglie è normativo, non un
-      // errore di arrotondamento.
-      regole: [
-        { finoRC: 28000, aliquotaFlat: 0.0173, detrazioneFissa: 0 },
-        { finoRC: 30000, aliquotaFlat: 0.0333, detrazioneFissa: 60 },
-        { finoRC: Infinity, aliquotaFlat: 0.0333, detrazioneFissa: 0 },
+      tipo: "lazioSpeciale",
+      fonte: "L.R. Lazio 20/2025 art. 2 — anno d'imposta 2026 (PDF ufficiale Regione Lazio)",
+      // Testo ufficiale: "per i soggetti con reddito imponibile fino a
+      // 28.000,00 euro, l'aliquota è determinata in misura pari all'1,73%"
+      // — sotto i 28.000€ è quindi un'aliquota FLAT sull'intero imponibile
+      // (non a scaglioni). Oltre i 28.000€ il testo non estende più il
+      // trattamento flat: si applica la tabella ordinaria a scaglioni
+      // (15.000€ a 1,73% + eccedenza a 3,33%, marginale come l'IRPEF
+      // nazionale), con una detrazione fissa di 60€ per chi ha imponibile
+      // tra 28.001€ e 30.000€ a parziale smorzamento del gradino.
+      // Verificato incrociando il PDF ufficiale con un secondo calcolatore
+      // online indipendente (RAL 35.000 → ~818€ di addizionale, coerente
+      // con questa lettura marginale oltre soglia — vedi RICERCA-NORMATIVA
+      // §9a-bis per il confronto completo).
+      sogliaFlat: 28000,
+      aliquotaFlat: 0.0173,
+      scaglioniOltreSoglia: [
+        { fino: 15000, aliquota: 0.0173 },
+        { fino: Infinity, aliquota: 0.0333 },
       ],
+      detrazioneTransitoria: { da: 28000, a: 30000, importo: 60 },
     },
     Campania: {
-      tipo: "progressiva",
+      tipo: "flatPerScaglione",
       fonte: "L.R. Campania 4/2014, agg. L.R. 7/2022 — vigente 2026",
       scaglioni: [
         { fino: 15000, aliquota: 0.0173 },
@@ -778,12 +812,16 @@ const RULES_2026 = {
       ],
     },
     Veneto: {
-      tipo: "progressiva", // aliquota unica: un solo scaglione infinito
+      tipo: "flatPerScaglione", // aliquota unica: un solo scaglione infinito
       fonte: "L.R. 19/2005 art.1 c.5, agg. L.R. 30/2022 — anno d'imposta 2026",
       scaglioni: [{ fino: Infinity, aliquota: 0.0123 }],
     },
     "Emilia-Romagna": {
-      tipo: "progressiva",
+      tipo: "flatPerScaglione",
+      // Storicamente confermata flat da istruzioni Agenzia Entrate quadro RV
+      // ("l'aliquota... si applica sull'intero ammontare di reddito e non
+      // solo sulla parte che eccede [soglia]") — meccanismo stabile, aliquote
+      // aggiornate al 2026.
       fonte: "L.R. 1/2025, agg. L.R. 9/2025 — anno d'imposta 2026",
       scaglioni: [
         { fino: 15000, aliquota: 0.0133 },
@@ -793,7 +831,9 @@ const RULES_2026 = {
       ],
     },
     Piemonte: {
-      tipo: "progressiva",
+      tipo: "flatPerScaglione",
+      // Storicamente confermata flat da istruzioni Agenzia Entrate quadro RV
+      // — vedi nota Emilia-Romagna.
       fonte: "L.R. 4/2022, agg. L.R. 16/2025 — anni d'imposta 2026-2027",
       scaglioni: [
         { fino: 15000, aliquota: 0.0162 },
@@ -802,20 +842,193 @@ const RULES_2026 = {
         { fino: Infinity, aliquota: 0.0333 },
       ],
     },
+    Marche: {
+      // ⚠️ Marginale (non flat): le istruzioni storiche Agenzia Entrate
+      // quadro RV riportano esplicitamente per le Marche la formula
+      // "importo fisso + % sulla parte eccedente" (marginale), la stessa
+      // usata per la Lombardia — le Marche sono una delle due sole eccezioni
+      // marginali storicamente documentate.
+      tipo: "marginale",
+      fonte: "L.R. 23/03/2022 n. 5 — anno d'imposta 2026 (meccanismo marginale, cfr. istruzioni AdE quadro RV)",
+      scaglioni: [
+        { fino: 15000, aliquota: 0.0123 },
+        { fino: 28000, aliquota: 0.0153 },
+        { fino: 50000, aliquota: 0.0170 },
+        { fino: Infinity, aliquota: 0.0173 },
+      ],
+    },
+    Abruzzo: {
+      tipo: "flatPerScaglione",
+      fonte: "L.R. 44/2006, agg. L.R. 9/2025 — anno d'imposta 2026",
+      scaglioni: [
+        { fino: 28000, aliquota: 0.0167 },
+        { fino: 50000, aliquota: 0.0287 },
+        { fino: Infinity, aliquota: 0.0333 },
+      ],
+    },
+    Molise: {
+      tipo: "flatPerScaglione",
+      // Aliquote 2026 post-maggiorazione da piano di rientro sanitario
+      // (delibera pubblicata 19/06/2026, +0,30 punti su ogni fascia).
+      fonte: "L.R. 5/2023, maggiorazione piano di rientro sanitario 2026",
+      scaglioni: [
+        { fino: 15000, aliquota: 0.0203 },
+        { fino: 28000, aliquota: 0.0223 },
+        { fino: Infinity, aliquota: 0.0363 },
+      ],
+    },
+    Basilicata: {
+      tipo: "flatPerScaglione", // aliquota unica
+      fonte: "art. 6 D.Lgs. 68/2011 e art. 50 D.Lgs. 446/1997 — anno d'imposta 2026",
+      scaglioni: [{ fino: Infinity, aliquota: 0.0123 }],
+    },
+    Calabria: {
+      tipo: "flatPerScaglione", // aliquota unica
+      fonte: "L.R. 30/2002, agg. L.R. 1/2006 e D.L. 216/2011 — anno d'imposta 2026",
+      scaglioni: [{ fino: Infinity, aliquota: 0.0173 }],
+    },
+    "Friuli-Venezia Giulia": {
+      // Testo ufficiale: "per reddito imponibile superiore a euro 15.000
+      // l'aliquota è pari a 1,23% sull'intero importo" — flat esplicito.
+      tipo: "flatPerScaglione",
+      fonte: "L.R. 14/2012, art. 1 c.5 — anno d'imposta 2026",
+      scaglioni: [
+        { fino: 15000, aliquota: 0.007 },
+        { fino: Infinity, aliquota: 0.0123 },
+      ],
+    },
+    Liguria: {
+      tipo: "flatPerScaglione",
+      fonte: "L.R. 17/2024, agg. L.R. 3/2025 — anni d'imposta 2025-2026",
+      scaglioni: [
+        { fino: 28000, aliquota: 0.0123 },
+        { fino: 50000, aliquota: 0.0318 },
+        { fino: Infinity, aliquota: 0.0323 },
+      ],
+    },
+    Puglia: {
+      tipo: "flatPerScaglione",
+      fonte: "Decreto Commissario ad acta n. 3/2026, L.R. 40/2015 — anno d'imposta 2026",
+      scaglioni: [
+        { fino: 15000, aliquota: 0.0133 },
+        { fino: 28000, aliquota: 0.0213 },
+        { fino: 50000, aliquota: 0.0323 },
+        { fino: Infinity, aliquota: 0.0333 },
+      ],
+    },
+    Sardegna: {
+      tipo: "flatPerScaglione", // aliquota unica
+      fonte: "L.R. 48/2018, agg. L.R. 13/2022 — anno d'imposta 2026",
+      scaglioni: [{ fino: Infinity, aliquota: 0.0123 }],
+    },
+    Sicilia: {
+      tipo: "flatPerScaglione", // aliquota unica
+      fonte: "L.R. 12/2007, agg. L.R. 15/2017 — anno d'imposta 2026",
+      scaglioni: [{ fino: Infinity, aliquota: 0.0123 }],
+    },
+    Toscana: {
+      tipo: "flatPerScaglione",
+      fonte: "L.R. 48/2023 — anno d'imposta 2026",
+      scaglioni: [
+        { fino: 15000, aliquota: 0.0142 },
+        { fino: 28000, aliquota: 0.0143 },
+        { fino: 50000, aliquota: 0.0332 },
+        { fino: Infinity, aliquota: 0.0333 },
+      ],
+    },
+    Umbria: {
+      // Le maggiorazioni sui primi due scaglioni non si applicano se il
+      // reddito imponibile complessivo è ≤ 28.000€ (in tal caso resta la
+      // sola aliquota base 1,23%, flat); oltre 28.000€ si applicano le
+      // aliquote piene (comprensive di maggiorazione), con una detrazione
+      // fissa di 150€ per chi ha imponibile tra 28.001€ e 50.000€.
+      tipo: "flatPerScaglioneConDetrazione",
+      fonte: "L.R. 2/2025 art. 1 — anno d'imposta 2026",
+      scaglioni: [
+        { fino: 28000, aliquota: 0.0123 },
+        { fino: 50000, aliquota: 0.0312 },
+        { fino: Infinity, aliquota: 0.0333 },
+      ],
+      detrazione: { da: 28000, a: 50000, importo: 150 },
+    },
+    "Valle d'Aosta": {
+      // Esenzione totale sotto 15.000€; oltre, aliquota flat sull'intero
+      // imponibile (non solo sull'eccedenza).
+      tipo: "sogliaEsenzione",
+      fonte: "L.R. 29/2025 — anno d'imposta 2026",
+      soglia: 15000,
+      modalitaSopra: "flat",
+      aliquotaFlat: 0.0123,
+    },
+    "Provincia di Trento": {
+      // Deduzione di base di 30.000€ dalla base imponibile per chi ha
+      // reddito imponibile ≤ 30.000€: di fatto nessuna addizionale dovuta
+      // in quella fascia. Oltre, si applicano gli scaglioni ordinari.
+      tipo: "sogliaEsenzione",
+      fonte: "L.P. 13/2019, agg. L.P. 11/2025 — anno d'imposta 2026",
+      soglia: 30000,
+      modalitaSopra: "flatPerScaglione",
+      scaglioni: [
+        { fino: 50000, aliquota: 0.0123 },
+        { fino: Infinity, aliquota: 0.0173 },
+      ],
+    },
+    "Provincia di Bolzano": {
+      tipo: "flatPerScaglioneConDetrazione",
+      fonte: "L.P. 9/1998 art. 21/sexiesdecies — anno d'imposta 2026",
+      scaglioni: [
+        { fino: 50000, aliquota: 0.0123 },
+        { fino: Infinity, aliquota: 0.0173 },
+      ],
+      // Detrazione fissa di 430,50€ per imponibile ≤ 90.000€. Semplificazione
+      // dichiarata: la norma prevede una riduzione proporzionale della quota
+      // aggiuntiva per la fascia oltre 50.000€, non modellata qui — si usa
+      // la detrazione piena fino a 90.000€.
+      detrazione: { a: 90000, importo: 430.5 },
+    },
   },
 
-  // §9b RICERCA-NORMATIVA — Comune di Milano (Delibera C.C. 36/2013), usato
-  // come preset per il campo "override" manuale nel form.
-  addizionaleComunaleDefault: { aliquota: 0.008, esenzioneFino: 23000 },
+  // §9b RICERCA-NORMATIVA — set curato di comuni (un capoluogo per regione),
+  // usato per precompilare aliquota e soglia dell'addizionale comunale.
+  // Restano comunque campi con override manuale per qualunque altro comune.
+  comuni: {
+    Lombardia: [{ nome: "Milano", aliquota: 0.008, esenzione: 23000 }],
+    Lazio: [{ nome: "Roma", aliquota: 0.009, esenzione: 14000 }],
+    Campania: [{ nome: "Napoli", aliquota: 0.01, esenzione: 12000 }],
+    Veneto: [{ nome: "Venezia", aliquota: 0.008, esenzione: 10000 }],
+    "Emilia-Romagna": [{ nome: "Bologna", aliquota: 0.008, esenzione: 15000 }],
+    // Torino applica scaglioni comunali propri fino all'1,2%: si usa qui
+    // l'aliquota di base come preset approssimato (dichiarato in pagina).
+    Piemonte: [{ nome: "Torino", aliquota: 0.008, esenzione: 11790 }],
+    Abruzzo: [{ nome: "L'Aquila", aliquota: 0.006, esenzione: 15000 }],
+    Basilicata: [{ nome: "Potenza", aliquota: 0.008, esenzione: 0 }],
+    Calabria: [{ nome: "Catanzaro", aliquota: 0.008, esenzione: 0 }],
+    "Friuli-Venezia Giulia": [{ nome: "Trieste", aliquota: 0.008, esenzione: 12500 }],
+    // Genova applica scaglioni comunali propri fino all'1,2%: idem sopra.
+    Liguria: [{ nome: "Genova", aliquota: 0.01, esenzione: 15000 }],
+    Marche: [{ nome: "Ancona", aliquota: 0.008, esenzione: 0 }],
+    Molise: [{ nome: "Campobasso", aliquota: 0.008, esenzione: 0 }],
+    Puglia: [{ nome: "Bari", aliquota: 0.008, esenzione: 15000 }],
+    // Cagliari applica scaglioni comunali propri fino allo 0,8%: idem sopra.
+    Sardegna: [{ nome: "Cagliari", aliquota: 0.0066, esenzione: 10000 }],
+    Sicilia: [{ nome: "Palermo", aliquota: 0.01014, esenzione: 0 }],
+    Toscana: [{ nome: "Firenze", aliquota: 0.002, esenzione: 25000 }],
+    // Trento e Bolzano: nessuna addizionale comunale applicata.
+    "Provincia di Trento": [{ nome: "Trento", aliquota: 0, esenzione: 0 }],
+    "Provincia di Bolzano": [{ nome: "Bolzano", aliquota: 0, esenzione: 0 }],
+    Umbria: [{ nome: "Perugia", aliquota: 0.008, esenzione: 12500 }],
+    "Valle d'Aosta": [{ nome: "Aosta", aliquota: 0.005, esenzione: 9999.99 }],
+  },
 };
 
 /* ----------------------------------------------------------------
    2. LOGICA — funzioni pure (input → output, nessun side-effect)
    ---------------------------------------------------------------- */
 
-// Applica un set di scaglioni marginali (usata da IRPEF e da addizionali
-// regionali "a scaglioni"): ogni fascia di reddito paga solo la propria
-// aliquota, non l'intero importo l'aliquota massima raggiunta.
+// Applica un set di scaglioni MARGINALI (come l'IRPEF nazionale): ogni
+// fascia di reddito paga solo la propria aliquota sulla quota di reddito
+// che vi rientra. Usata per l'IRPEF e per le (poche) regioni che adottano
+// lo stesso meccanismo (Lombardia, Marche — vedi RICERCA-NORMATIVA §9a).
 function calcScaglioni(base, scaglioni) {
   let imposta = 0;
   let sogliaPrecedente = 0;
@@ -826,6 +1039,21 @@ function calcScaglioni(base, scaglioni) {
     sogliaPrecedente = fascia.fino;
   }
   return imposta;
+}
+
+// Applica un set di scaglioni FLAT (meccanismo più diffuso per le addizionali
+// regionali/comunali italiane, confermato da istruzioni ufficiali Agenzia
+// Entrate quadro RV: "l'aliquota... si applica sull'intero ammontare di
+// reddito e non solo sulla parte che eccede [soglia]"): si individua la
+// fascia di appartenenza e la sua aliquota si applica all'INTERO importo,
+// non solo alla quota eccedente. Genera "salti" alle soglie: è normativo,
+// non un errore di arrotondamento (coerente con la soglia di esenzione
+// comunale, anch'essa "soglia, non franchigia" — RICERCA-NORMATIVA §9b).
+function calcFlatPerScaglione(base, scaglioni) {
+  for (const fascia of scaglioni) {
+    if (base <= fascia.fino) return base * fascia.aliquota;
+  }
+  return base * scaglioni[scaglioni.length - 1].aliquota;
 }
 
 // §3 — contributi previdenziali INPS a carico del dipendente.
@@ -898,28 +1126,67 @@ function calcTrattamentoIntegrativo(rc, irpefLorda, detrazioneLavoro) {
   return 0;
 }
 
-// §9a — addizionale regionale, gestisce sia le regioni "a scaglioni" che il
-// caso speciale del Lazio ("flatSoglie").
+// §9a — addizionale regionale. Il meccanismo NON è uniforme su tutto il
+// territorio: ogni regione lo fissa nella propria legge. Sei varianti
+// gestite (vedi RICERCA-NORMATIVA §9a per fonti e dettagli per regione):
+//  - "marginale": a scaglioni progressivi come l'IRPEF (Lombardia, Marche)
+//  - "flatPerScaglione": aliquota dello scaglione di appartenenza applicata
+//    all'intero imponibile (la maggioranza delle regioni)
+//  - "flatPerScaglioneConDetrazione": come sopra, con una detrazione fissa
+//    in una fascia di reddito specifica (Umbria, PA Bolzano)
+//  - "sogliaEsenzione": nessuna addizionale sotto soglia, poi flat o
+//    flatPerScaglione (Valle d'Aosta, PA Trento)
+//  - "lazioSpeciale": flat sotto soglia, marginale oltre, con detrazione
+//    transitoria — caso unico verificato su PDF ufficiale (vedi §9a-bis)
 function calcAddizionaleRegionale(regione, imponibileFiscale, rules) {
   const config = rules.addizionaleRegionale[regione];
   if (!config) throw new Error(`Regione non censita nel set curato: ${regione}`);
 
-  if (config.tipo === "progressiva") {
-    return calcScaglioni(imponibileFiscale, config.scaglioni);
-  }
-  if (config.tipo === "flatSoglie") {
-    for (const regola of config.regole) {
-      if (imponibileFiscale <= regola.finoRC) {
-        return Math.max(0, imponibileFiscale * regola.aliquotaFlat - regola.detrazioneFissa);
+  switch (config.tipo) {
+    case "marginale":
+      return calcScaglioni(imponibileFiscale, config.scaglioni);
+
+    case "flatPerScaglione":
+      return calcFlatPerScaglione(imponibileFiscale, config.scaglioni);
+
+    case "flatPerScaglioneConDetrazione": {
+      const imposta = calcFlatPerScaglione(imponibileFiscale, config.scaglioni);
+      const { da, a, importo } = config.detrazione;
+      const sopraLimiteInferiore = da == null || imponibileFiscale > da;
+      if (sopraLimiteInferiore && imponibileFiscale <= a) {
+        return Math.max(0, imposta - importo);
       }
+      return imposta;
     }
+
+    case "sogliaEsenzione":
+      if (imponibileFiscale <= config.soglia) return 0;
+      return config.modalitaSopra === "flat"
+        ? imponibileFiscale * config.aliquotaFlat
+        : calcFlatPerScaglione(imponibileFiscale, config.scaglioni);
+
+    case "lazioSpeciale": {
+      if (imponibileFiscale <= config.sogliaFlat) {
+        return imponibileFiscale * config.aliquotaFlat;
+      }
+      const imposta = calcScaglioni(imponibileFiscale, config.scaglioniOltreSoglia);
+      const { da, a, importo } = config.detrazioneTransitoria;
+      if (imponibileFiscale > da && imponibileFiscale <= a) {
+        return Math.max(0, imposta - importo);
+      }
+      return imposta;
+    }
+
+    default:
+      throw new Error(`Tipo di addizionale regionale non gestito: ${config.tipo}`);
   }
-  throw new Error(`Tipo di addizionale regionale non gestito: ${config.tipo}`);
 }
 
-// §9b — addizionale comunale: soglia di esenzione (non franchigia). Aliquota
-// e soglia sono qui parametri configurabili dall'utente (override manuale),
-// con default preimpostati sul caso Milano.
+// §9b — addizionale comunale: soglia di esenzione (non franchigia — superata,
+// l'aliquota si applica sull'intero imponibile, coerente col meccanismo
+// "flatPerScaglione" sopra). Aliquota e soglia sono parametri configurabili
+// dall'utente, precompilati in base al comune scelto nel form (set curato
+// di capoluoghi in RULES_2026.comuni) con override sempre libero.
 function calcAddizionaleComunale(imponibileFiscale, aliquotaComunale, esenzioneComunale) {
   return imponibileFiscale > esenzioneComunale ? imponibileFiscale * aliquotaComunale : 0;
 }
@@ -931,13 +1198,14 @@ function calcAddizionaleComunale(imponibileFiscale, aliquotaComunale, esenzioneC
  * @param {typeof RULES_2026} rules
  */
 function calcolaNetto(input, rules = RULES_2026) {
+  const comuneDefault = rules.comuni.Lombardia[0]; // Milano — default se non specificato
   const {
     ral,
     mensilita = 13,
     tipoContratto = "privato",
     regione = "Lombardia",
-    aliquotaComunale = rules.addizionaleComunaleDefault.aliquota,
-    esenzioneComunale = rules.addizionaleComunaleDefault.esenzioneFino,
+    aliquotaComunale = comuneDefault.aliquota,
+    esenzioneComunale = comuneDefault.esenzione,
   } = input;
 
   // 1. Contributi e imponibile fiscale
@@ -1126,6 +1394,38 @@ form.addEventListener("submit", gestisciSubmit);
 form.addEventListener("input", () => {
   if (haCalcolatoAlmenoUnaVolta) staleNotice.classList.add("is-visible");
 });
+
+// --- Selezione a cascata: regione -> comune -> aliquota/soglia comunale ---
+// Cambiare regione ripopola l'elenco comuni su quella regione (un capoluogo
+// di riferimento + "Altro comune"); scegliere un comune precompila i campi
+// di addizionale comunale, che restano comunque sempre modificabili a mano.
+const regioneSelect = document.getElementById("regione");
+const comuneSelect = document.getElementById("comune");
+const comuneAliquotaInput = document.getElementById("comuneAliquota");
+const comuneEsenzioneInput = document.getElementById("comuneEsenzione");
+const VALORE_ALTRO_COMUNE = "__altro__";
+
+function popolaComuni(regione) {
+  const comuni = RULES_2026.comuni[regione] || [];
+  const opzioni = comuni
+    .map((c) => `<option value="${c.nome}">${c.nome}</option>`)
+    .join("");
+  comuneSelect.innerHTML = `${opzioni}<option value="${VALORE_ALTRO_COMUNE}">Altro comune (personalizza)</option>`;
+  comuneSelect.value = comuni[0]?.nome ?? VALORE_ALTRO_COMUNE;
+  applicaComune(regione);
+}
+
+function applicaComune(regione) {
+  const comuni = RULES_2026.comuni[regione] || [];
+  const scelto = comuni.find((c) => c.nome === comuneSelect.value);
+  if (!scelto) return; // "Altro comune": i campi restano come sono, per l'inserimento manuale
+  comuneAliquotaInput.value = parseFloat((scelto.aliquota * 100).toFixed(4));
+  comuneEsenzioneInput.value = scelto.esenzione;
+}
+
+regioneSelect.addEventListener("change", () => popolaComuni(regioneSelect.value));
+comuneSelect.addEventListener("change", () => applicaComune(regioneSelect.value));
+popolaComuni(regioneSelect.value); // stato iniziale (Lombardia -> Milano)
 
 // Messaggi di validazione in italiano (Constraint Validation API)
 const ralInput = document.getElementById("ral");

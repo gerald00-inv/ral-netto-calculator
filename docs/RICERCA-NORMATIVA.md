@@ -12,11 +12,11 @@ Il dominio (buste paga) è vastissimo. Il prototipo copre un **caso standard**, 
 
 | Assunzione | Scelta del prototipo |
 |---|---|
-| Tipo di rapporto | Impiegato, **tempo indeterminato**, full-time |
-| Residenza / domicilio fiscale | **Milano** (Regione Lombardia) al 1° gennaio |
+| Tipo di rapporto | Impiegato, full-time; **durata del contratto configurabile** (tempo indeterminato di default, o determinato — vedi §6-bis) |
+| Residenza / domicilio fiscale | **Milano** (Regione Lombardia) al 1° gennaio, configurabile (vedi §9a-§9b) |
 | Agevolazioni particolari | **Nessuna** (no impatriati, no bonus mamme, no esoneri speciali) |
 | Carichi di famiglia | **Nessuno** (single, no figli/coniuge a carico) → nessuna detrazione art. 12 TUIR |
-| Periodo di lavoro | **Anno intero** (365 giorni) → nessun ri-proporzionamento delle detrazioni |
+| Periodo di lavoro | **Configurabile** (1-12 mesi nell'anno, 12 di default = anno intero) — vedi §6-bis per il meccanismo di ri-proporzionamento |
 | Mensilità | **13** (default modificabile; alcuni CCNL, es. Commercio, prevedono 14) |
 | Base imponibile previdenziale | Semplificata: **≈ RAL** (si ignorano fringe benefit, buoni pasto, straordinari) |
 | Altri redditi | Nessuno: **reddito complessivo ≈ reddito da lavoro dipendente** |
@@ -116,6 +116,22 @@ Riducono l'IRPEF lorda; decrescono al crescere del reddito complessivo (RC). Imp
 - **Maggiorazione +65 €** (art. 13, comma 1.1 TUIR) se **25.000 < RC ≤ 35.000 €**.
 - Rapportata ai giorni di lavoro nell'anno (nel caso standard = anno intero).
 - Regola tecnica: i rapporti si assumono alle prime **4 cifre decimali** (comma 6).
+
+---
+
+## 6-bis. Periodo di lavoro parziale nell'anno e durata del contratto
+
+Estensione su richiesta esplicita del referente (2026-08-16): oltre al caso standard "anno intero", il prototipo supporta un **periodo lavorato inferiore a 12 mesi** e distingue **tempo determinato / indeterminato**. Con il periodo pieno (12/12, default) il risultato è identico, voce per voce, alla versione precedente di questa estensione — è un'aggiunta, non una modifica del caso base.
+
+**Principio generale**: la RAL è sempre una **retribuzione annualizzata** (il tasso a cui il contratto paga, non necessariamente quanto si è effettivamente percepito). Con un periodo di lavoro di N mesi su 12, il lordo realmente percepito nel periodo è `RAL × N/12`. Contributi INPS, imponibile fiscale, IRPEF lorda e addizionali regionali/comunali si calcolano su questo importo realmente percepito (non sulla RAL annualizzata) — esattamente come farebbe un cedolino per un rapporto di lavoro effettivamente durato N mesi, senza altri redditi nell'anno.
+
+**Perché "tempo determinato" può cambiare il risultato**: la detrazione lavoro dipendente (§6) è "rapportata al periodo di lavoro nell'anno" — cioè il suo importo pieno (1.955€ o la formula per RC più alti) viene moltiplicato per N/12. Il **minimo garantito** (690€, o **1.380€ se tempo determinato**) è invece un **pavimento fisso, NON proporzionato al periodo**: esiste proprio per garantire un beneficio minimo dignitoso a chi lavora periodi brevi, che altrimenti — proporzionando linearmente anche il minimo — sarebbe quasi azzerato. Poiché il tempo determinato è strutturalmente più esposto a contratti brevi, il legislatore gli riserva un pavimento più alto (1.380€ contro 690€). Con l'assunzione "anno intero" (periodo=12/12) questo pavimento non incide mai, perché l'importo proporzionato (1.955€ intero) è sempre superiore a entrambi i pavimenti — è per questo che, prima di questa estensione, tempo determinato/indeterminato non avevano alcun effetto sul calcolo.
+
+**Ragguaglio ad anno per il taglio del cuneo fiscale (comma 4, §7a)**: la norma stabilisce esplicitamente che, "ai soli fini della soglia" dei 20.000€, il reddito va **rapportato all'intero anno** anche se il periodo lavorato è più corto (art. 1 c. 5, L. 207/2024) — una misura anti-abuso per evitare che un periodo cortissimo ad alta paga (es. 1 mese a 100.000€/anno) risulti "a basso reddito" solo perché il reddito realmente percepito in quell'unico mese è piccolo. Il prototipo applica questo ragguaglio: il reddito realmente percepito viene diviso per la frazione d'anno lavorata per verificare l'idoneità, ma l'importo del bonus (se spettante) si calcola sul reddito realmente percepito, non su quello ragguagliato.
+
+**Altri bonus del cuneo fiscale** (ulteriore detrazione comma 6, trattamento integrativo DL 3/2020): per coerenza con la detrazione principale, il prototipo li tratta come rapportati al periodo lavorato (moltiplicati per N/12), usando il reddito realmente percepito (non ragguagliato) per determinare la fascia/formula applicabile. **Semplificazione dichiarata**: a differenza del comma 4/5, non è stata reperita una fonte primaria esplicita che disciplini il rapportamento di questi specifici bonus per periodi parziali — il trattamento adottato è un'estensione per analogia del principio generale "detrazioni/bonus rapportati al periodo di lavoro", non una certezza legale verificata articolo per articolo.
+
+**Mensilità**: con un periodo parziale, anche le mensilità (12/13/14) maturano proporzionalmente al periodo lavorato (es. 6 mesi su un contratto a 13 mensilità ≈ 6,5 mensilità effettive) — usate come divisore per il netto mensile.
 
 ---
 

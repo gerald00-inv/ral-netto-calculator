@@ -10,11 +10,15 @@ Prototipo web che calcola lo stipendio netto annuo e mensile a partire dalla RAL
 
 ## Cosa fa
 
-1. Inserisci RAL, mensilità (12/13/14), tipo di contratto (privato/pubblico/apprendistato), regione e comune di residenza.
+1. Inserisci RAL, mensilità (12/13/14), tipo di contratto (privato/pubblico/apprendistato), durata del contratto (indeterminato/determinato), mesi effettivamente lavorati nell'anno (12 di default), regione e comune di residenza.
 2. Premi **"Calcola il tuo netto"**.
-3. Vedi netto annuo, netto mensile, aliquota effettiva e la tabella a cascata con ogni trattenuta e ogni bonus, dal lordo al netto.
+3. Vedi netto (annuo, o del periodo se hai lavorato meno di 12 mesi), netto mensile, aliquota effettiva e la tabella a cascata con ogni trattenuta e ogni bonus, dal lordo al netto.
 
-Il caso di riferimento resta **Milano/Lombardia** (l'esempio della traccia originale), ma il calcolatore copre **tutte le regioni italiane** (incluse le due province autonome di Trento e Bolzano) per l'addizionale regionale, e un comune di riferimento per regione per l'addizionale comunale, con override manuale sempre disponibile per qualunque altro comune.
+Il caso di riferimento resta **Milano/Lombardia, anno intero** (l'esempio della traccia originale), ma il calcolatore copre **tutte le regioni italiane** (incluse le due province autonome di Trento e Bolzano) per l'addizionale regionale, un comune di riferimento per regione per l'addizionale comunale (override manuale sempre disponibile per qualunque altro comune), e **periodi di lavoro parziali nell'anno** con la relativa distinzione tempo determinato/indeterminato.
+
+### Periodo di lavoro parziale e tempo determinato/indeterminato
+
+Con il valore di default (12 mesi lavorati), tempo determinato e indeterminato producono **lo stesso identico risultato** — è la stessa RAL, per l'anno intero. La distinzione conta solo per periodi più corti: la detrazione lavoro dipendente (art. 13 TUIR) ha un **minimo garantito** fisso (non proporzionato ai mesi lavorati) di 690€ per il tempo indeterminato e **1.380€ per il tempo determinato** — una tutela più ampia per chi è strutturalmente più esposto a contratti brevi. Sotto una certa soglia di mesi lavorati, questo minimo supera l'importo proporzionale ordinario e diventa quello effettivamente applicato: è lì che le due durate iniziano a dare un netto diverso. Dettagli completi, incluso il ragguaglio ad anno anti-abuso per il bonus da basso reddito, in `docs/RICERCA-NORMATIVA.md` §6-bis.
 
 ## Perché single-file
 
@@ -98,7 +102,7 @@ Interfaccia fedele al design system Jet HR: palette sabbia/ink a due sfondi, acc
 
 ## Test
 
-Il motore di calcolo esegue automaticamente, a ogni caricamento della pagina, una batteria di casi noti (RAL 20k/30k/35k/50k/60k, coerenza della cascata, calcolabilità di tutte le regioni) confrontati con i valori verificati in `docs/RICERCA-NORMATIVA.md` §12. Apri la console del browser (F12) per vedere l'esito — la tabella si chiama **"Test motore di calcolo RAL→Netto"**.
+Il motore di calcolo esegue automaticamente, a ogni caricamento della pagina, una batteria di 48 casi noti (RAL 20k/30k/35k/50k/60k, coerenza della cascata, calcolabilità di tutte le regioni, minimo garantito per periodi lavorati brevi, ragguaglio ad anno) confrontati con i valori verificati in `docs/RICERCA-NORMATIVA.md` §12. Apri la console del browser (F12) per vedere l'esito — la tabella si chiama **"Test motore di calcolo RAL→Netto"**.
 
 Il caso di riferimento principale è **RAL 30.000€, Milano, 13 mensilità**: netto annuo atteso ≈ 23.425,52€, netto mensile ≈ 1.801,96€.
 

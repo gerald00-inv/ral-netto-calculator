@@ -237,6 +237,28 @@
   .field { display: flex; flex-direction: column; gap: 9px; }
   .field label.label-form { color: var(--testo-3); }
   .field-help { color: var(--testo-4); font-size: 0.8125rem; margin-top: 2px; }
+  .field-help a { color: var(--testo-3); text-decoration: underline; text-underline-offset: 2px; }
+  .field-help a:hover { color: var(--ink); }
+
+  .form-section-title {
+    display: flex; align-items: center; gap: var(--space-3);
+    padding-top: var(--space-6);
+    margin-top: var(--space-2);
+    border-top: 1px solid var(--bordo);
+  }
+  .form-grid > .form-section-title:first-child {
+    padding-top: 0; margin-top: 0; border-top: none;
+  }
+  .form-section-num {
+    width: 24px; height: 24px; border-radius: var(--radius-pill);
+    background: var(--ink); color: var(--lime);
+    font-size: 0.75rem; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .form-section-title h3 {
+    font-size: 1.0625rem; font-weight: 700; letter-spacing: -0.01em; color: var(--ink);
+  }
 
   .input-currency {
     display: flex; align-items: center; gap: 8px;
@@ -437,6 +459,24 @@
   }
 
   /* ============================================================
+     SPIEGAZIONE — "Come funziona il calcolo"
+     ============================================================ */
+  .spiegazione-section { padding: var(--space-9) 0 var(--space-6); }
+  .spiegazione-intro { color: var(--testo-3); max-width: 62ch; margin-top: var(--space-3); }
+  .spiegazione-grid {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: 1fr; gap: var(--space-7);
+    margin-top: var(--space-8);
+  }
+  @media (min-width: 720px) {
+    .spiegazione-grid { grid-template-columns: 1fr 1fr; column-gap: var(--space-8); }
+  }
+  .spiegazione-step { display: flex; gap: var(--space-4); align-items: flex-start; }
+  .spiegazione-step .form-section-num { margin-top: 3px; }
+  .spiegazione-step h3 { font-size: 1.0625rem; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); margin-bottom: 4px; }
+  .spiegazione-step p { color: var(--testo-3); font-size: 0.9375rem; line-height: 1.55; }
+
+  /* ============================================================
      DISCLAIMER / ASSUNZIONI
      ============================================================ */
   .disclaimer-strip {
@@ -537,6 +577,11 @@
       <form id="calc-form" class="card" novalidate>
         <div class="form-grid">
 
+          <div class="form-section-title span-2">
+            <span class="form-section-num" aria-hidden="true">1</span>
+            <h3>Retribuzione</h3>
+          </div>
+
           <div class="field span-2">
             <label class="label-form" for="ral">RAL — Retribuzione Annua Lorda</label>
             <div class="input-currency">
@@ -567,6 +612,11 @@
               <label class="segmented-option" for="mens-14">14</label>
             </div>
           </fieldset>
+
+          <div class="form-section-title span-2">
+            <span class="form-section-num" aria-hidden="true">2</span>
+            <h3>Contratto</h3>
+          </div>
 
           <fieldset class="field">
             <legend class="label-form">Tipo di contratto</legend>
@@ -607,6 +657,11 @@
               <span class="suffix" aria-hidden="true">/ 12</span>
             </div>
             <span class="field-help" id="mesi-lavorati-help">Se hai lavorato tutto l'anno lascia 12. Con un periodo più corto, la RAL e le trattenute vengono proporzionate.</span>
+          </div>
+
+          <div class="form-section-title span-2">
+            <span class="form-section-num" aria-hidden="true">3</span>
+            <h3>Località fiscale</h3>
           </div>
 
           <div class="field">
@@ -702,6 +757,57 @@
         </div>
       </div>
 
+    </div>
+  </section>
+
+  <section class="spiegazione-section">
+    <div class="container">
+      <h2 class="h3-blocco">Come funziona il calcolo</h2>
+      <p class="corpo spiegazione-intro">Sei passaggi dalla RAL al netto, nell'ordine in cui agiscono davvero contributi e imposte — il dettaglio completo, con ogni fonte normativa, è nella tabella a cascata qui sopra.</p>
+      <ol class="spiegazione-grid">
+        <li class="spiegazione-step">
+          <span class="form-section-num" aria-hidden="true">1</span>
+          <div>
+            <h3>Contributi INPS</h3>
+            <p>Dalla RAL si sottraggono i contributi previdenziali a carico del dipendente (9,19% nel settore privato) per ottenere l'imponibile fiscale.</p>
+          </div>
+        </li>
+        <li class="spiegazione-step">
+          <span class="form-section-num" aria-hidden="true">2</span>
+          <div>
+            <h3>IRPEF lorda</h3>
+            <p>Sull'imponibile si applicano le aliquote nazionali a scaglioni (23% / 33% / 43%) in modo marginale: ogni fascia di reddito paga solo la propria aliquota, non quella massima raggiunta.</p>
+          </div>
+        </li>
+        <li class="spiegazione-step">
+          <span class="form-section-num" aria-hidden="true">3</span>
+          <div>
+            <h3>Detrazioni</h3>
+            <p>Dall'IRPEF lorda si sottraggono la detrazione per lavoro dipendente (art. 13 TUIR) e l'ulteriore detrazione del taglio del cuneo fiscale, quando spettano.</p>
+          </div>
+        </li>
+        <li class="spiegazione-step">
+          <span class="form-section-num" aria-hidden="true">4</span>
+          <div>
+            <h3>Addizionali locali</h3>
+            <p>Si sottraggono l'addizionale regionale e quella comunale: sono le voci meno uniformi in Italia, il meccanismo di calcolo cambia da regione a regione.</p>
+          </div>
+        </li>
+        <li class="spiegazione-step">
+          <span class="form-section-num" aria-hidden="true">5</span>
+          <div>
+            <h3>Bonus esenti</h3>
+            <p>Per i redditi più bassi si aggiungono il trattamento integrativo e la somma esente del taglio del cuneo fiscale, se le condizioni di reddito sono soddisfatte.</p>
+          </div>
+        </li>
+        <li class="spiegazione-step">
+          <span class="form-section-num" aria-hidden="true">6</span>
+          <div>
+            <h3>Netto</h3>
+            <p>Quello che resta è il netto: annuo (o del periodo lavorato), diviso per le mensilità scelte (12/13/14) per ottenere il netto mensile.</p>
+          </div>
+        </li>
+      </ol>
     </div>
   </section>
 
@@ -1537,7 +1643,14 @@ const regioneSelect = document.getElementById("regione");
 const comuneSelect = document.getElementById("comune");
 const comuneAliquotaInput = document.getElementById("comuneAliquota");
 const comuneEsenzioneInput = document.getElementById("comuneEsenzione");
+const comuneHelp = document.getElementById("comune-help");
 const VALORE_ALTRO_COMUNE = "__altro__";
+
+// Portale ufficiale MEF con le aliquote di addizionale comunale IRPEF per
+// ogni comune italiano (RICERCA-NORMATIVA §9b) — link diretto per chi ha
+// scelto "Altro comune", non presente nel nostro set curato di 21 capoluoghi.
+const URL_MEF_ADDIZIONALE_COMUNALE =
+  "https://www1.finanze.gov.it/finanze2/dipartimentopolitichefiscali/fiscalitalocale/nuova_addcomirpef/sceltaregione.htm";
 
 function popolaComuni(regione) {
   const comuni = RULES_2026.comuni[regione] || [];
@@ -1552,9 +1665,16 @@ function popolaComuni(regione) {
 function applicaComune(regione) {
   const comuni = RULES_2026.comuni[regione] || [];
   const scelto = comuni.find((c) => c.nome === comuneSelect.value);
-  if (!scelto) return; // "Altro comune": i campi restano come sono, per l'inserimento manuale
+  if (!scelto) {
+    // "Altro comune": i campi restano come sono, per l'inserimento manuale.
+    // Il MEF pubblica aliquota e soglia di ogni comune italiano: linkiamolo
+    // qui, dove serve davvero (vs. un elenco di quasi 7.900 comuni impraticabile).
+    comuneHelp.innerHTML = `Non è nel nostro elenco: trova aliquota e soglia esatte del tuo comune sul <a href="${URL_MEF_ADDIZIONALE_COMUNALE}" target="_blank" rel="noopener">portale del MEF</a> e inseriscile qui.`;
+    return;
+  }
   comuneAliquotaInput.value = parseFloat((scelto.aliquota * 100).toFixed(4));
   comuneEsenzioneInput.value = scelto.esenzione;
+  comuneHelp.innerHTML = `Precompilata da ${scelto.nome}. Puoi modificarla liberamente.`;
 }
 
 regioneSelect.addEventListener("change", () => popolaComuni(regioneSelect.value));

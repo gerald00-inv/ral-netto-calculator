@@ -1,153 +1,166 @@
 # Calcolatore RAL → Netto — Jet HR
 
-Prototipo web che calcola lo stipendio netto annuo e mensile a partire dalla RAL (Retribuzione Annua Lorda), con il dettaglio completo di contributi, IRPEF, detrazioni e addizionali — voce per voce, non solo il numero finale.
+Prototipo web che converte la RAL (Retribuzione Annua Lorda) in stipendio netto, mostrando **ogni singola voce** del passaggio — contributi, IRPEF, detrazioni, addizionali, bonus — non solo il numero finale. Copre tutte le regioni italiane, l'anno d'imposta 2026, e un set realistico di parametri contrattuali.
 
-**Sito live:** https://gerald00-inv.github.io/ral-netto-calculator/ (attivo dopo il primo push + abilitazione di GitHub Pages, vedi sotto)
-**Repository:** https://github.com/gerald00-inv/ral-netto-calculator
-**Anno d'imposta:** 2026
+| | |
+|---|---|
+| **Sito live** | https://gerald00-inv.github.io/ral-netto-calculator/ *(attivo dopo il primo push + abilitazione GitHub Pages, vedi [Pubblicazione](#pubblicazione-su-github-pages))* |
+| **Repository** | https://github.com/gerald00-inv/ral-netto-calculator |
+| **Anno d'imposta** | 2026 (L. 199/2025 — Legge di Bilancio 2026) |
+| **Stack** | Un solo `index.html`: HTML + CSS + JavaScript vanilla, zero build, zero dipendenze runtime (solo Google Fonts) |
 
 ---
 
-## Cosa fa
+## Come si usa
 
-1. Inserisci RAL, mensilità (12/13/14), tipo di contratto (privato/pubblico/apprendistato), durata del contratto (indeterminato/determinato), mesi effettivamente lavorati nell'anno (12 di default), regione e comune di residenza.
-2. Premi **"Calcola il tuo netto"**.
-3. Vedi netto (annuo, o del periodo se hai lavorato meno di 12 mesi), netto mensile, aliquota effettiva e la tabella a cascata con ogni trattenuta e ogni bonus, dal lordo al netto.
+Il form è diviso in tre sezioni:
 
-Il caso di riferimento resta **Milano/Lombardia, anno intero** (l'esempio della traccia originale), ma il calcolatore copre **tutte le regioni italiane** (incluse le due province autonome di Trento e Bolzano) per l'addizionale regionale, un comune di riferimento per regione per l'addizionale comunale (override manuale sempre disponibile per qualunque altro comune), e **periodi di lavoro parziali nell'anno** con la relativa distinzione tempo determinato/indeterminato.
+1. **Retribuzione** — RAL e mensilità (12 / 13 / 14)
+2. **Contratto** — tipo (privato / pubblico / apprendistato), durata (indeterminato / determinato), mesi lavorati nell'anno (12 di default)
+3. **Località fiscale** — regione, comune (precompila l'addizionale comunale) ed eventuale override manuale di aliquota e soglia di esenzione
 
-### Periodo di lavoro parziale e tempo determinato/indeterminato
+Premuto **"Calcola il tuo netto"**, la pagina mostra: netto annuo (o del periodo, se si è lavorato meno di 12 mesi), netto mensile, aliquota effettiva, totale trattenute, e la **tabella a cascata** che ricostruisce il percorso completo dal lordo al netto, voce per voce, con la fonte normativa accanto a ogni riga. Una sezione "Come funziona il calcolo" in fondo alla pagina spiega i sei passaggi in linguaggio piano.
 
-Con il valore di default (12 mesi lavorati), tempo determinato e indeterminato producono **lo stesso identico risultato** — è la stessa RAL, per l'anno intero. La distinzione conta solo per periodi più corti: la detrazione lavoro dipendente (art. 13 TUIR) ha un **minimo garantito** fisso (non proporzionato ai mesi lavorati) di 690€ per il tempo indeterminato e **1.380€ per il tempo determinato** — una tutela più ampia per chi è strutturalmente più esposto a contratti brevi. Sotto una certa soglia di mesi lavorati, questo minimo supera l'importo proporzionale ordinario e diventa quello effettivamente applicato: è lì che le due durate iniziano a dare un netto diverso. Dettagli completi, incluso il ragguaglio ad anno anti-abuso per il bonus da basso reddito, in `docs/RICERCA-NORMATIVA.md` §6-bis.
+Il caso di riferimento è **RAL 30.000 €, Milano, 13 mensilità → netto ≈ 23.425 €/anno, ≈ 1.802 €/mese**: è l'esempio verificato a mano in [`docs/RICERCA-NORMATIVA.md`](docs/RICERCA-NORMATIVA.md) §12 e incrociato con un calcolatore online indipendente (§12-bis).
 
-## Perché single-file
+## Architettura
 
-Il progetto è un unico `index.html` (HTML + CSS + JavaScript vanilla, `type="module"`), senza framework, senza build step, senza dipendenze runtime a parte Google Fonts. La scelta è deliberata (vedi `STACK-TECNOLOGICO.md` nella cartella del progetto per il ragionamento completo): per uno strumento di calcolo mono-pagina, la logica fiscale è il prodotto, non l'infrastruttura attorno. Zero build significa anche zero rischio che un bundler nasconda o alteri la logica tra il codice sorgente e quello che gira nel browser.
+Tutto il prototipo vive in un unico `index.html`. La scelta è deliberata (ragionamento completo in `STACK-TECNOLOGICO.md`, nella cartella madre del progetto): per uno strumento di calcolo mono-pagina la logica fiscale **è** il prodotto, e zero build significa zero distanza tra il codice sorgente e ciò che gira nel browser — ogni riga è ispezionabile con "visualizza sorgente".
 
-Il file resta comunque organizzato secondo lo stesso principio che avrebbe guidato una versione con framework: **dati normativi**, **logica di calcolo** e **presentazione** sono sezioni separate dentro allo `<script>`, con le funzioni di calcolo pure (input → output, nessun side-effect) e ogni costante numerica commentata con la fonte di legge.
-
-## Come funziona il calcolo
-
-Ordine delle operazioni (dettagliato in [`docs/RICERCA-NORMATIVA.md`](docs/RICERCA-NORMATIVA.md)):
+Dentro lo `<script>`, tre sezioni rigidamente separate:
 
 ```
-RAL
- − Contributi INPS (9,19% privato / 8,80% pubblico / 5,84% apprendistato)
+RULES_2026   → DATI: aliquote, scaglioni, soglie — ogni costante commentata
+               con la fonte di legge (nessun numero magico nella logica)
+engine       → LOGICA: funzioni pure (input → output, zero side-effect),
+               componibili e testabili; calcolaNetto() le orchestra
+render       → PRESENTAZIONE: legge il form, chiama l'engine, scrive il DOM
+```
+
+## Il calcolo
+
+Ordine delle operazioni (il dettaglio normativo completo è in [`docs/RICERCA-NORMATIVA.md`](docs/RICERCA-NORMATIVA.md)):
+
+```
+RAL (proporzionata ai mesi lavorati, se meno di 12)
+ − Contributi INPS          9,19% privato / 8,80% pubblico / 5,84% apprendistato
  = Imponibile fiscale
- → IRPEF lorda (scaglioni 23% / 33% / 43%, calcolo marginale)
- − Detrazione lavoro dipendente (art. 13 TUIR)
- − Ulteriore detrazione "taglio cuneo" (L. 207/2024, fascia 20-40k)
- = IRPEF netta (mai negativa)
- − Addizionale regionale (il meccanismo dipende dalla regione: marginale, flat per scaglione o caso speciale — vedi sotto)
- − Addizionale comunale (soglia di esenzione configurabile)
- + Trattamento integrativo, se spettante (DL 3/2020)
- + Somma cuneo fiscale esente, se spettante (L. 207/2024, RC ≤ 20.000€)
- = NETTO ANNUO
+ → IRPEF lorda              scaglioni 23% / 33% / 43%, calcolo marginale
+ − Detrazione lavoro dip.   art. 13 TUIR, con minimo garantito per periodi brevi
+ − Ulteriore detr. cuneo    L. 207/2024, fascia 20-40k
+ = IRPEF netta              mai negativa
+ − Addizionale regionale    meccanismo variabile per regione (vedi sotto)
+ − Addizionale comunale     soglia di esenzione, poi aliquota sull'intero imponibile
+ + Trattamento integrativo  DL 3/2020, se spettante
+ + Somma cuneo esente       L. 207/2024, se reddito ragguagliato ad anno ≤ 20.000€
+ = NETTO
 ```
 
-Ogni funzione nello `<script>` di `index.html` porta un commento con l'articolo di legge o la circolare di riferimento. La funzione centrale è `calcolaNetto(input)`: prende RAL, mensilità, contratto, regione e i parametri comunali, e restituisce un oggetto con **tutte** le voci intermedie (è quello che popola la tabella a cascata).
+### Addizionale regionale: tutte le 20 regioni + 2 province autonome
 
-### Regioni coperte — tutte le 20 regioni italiane + 2 province autonome
+Il dato più importante emerso dalla ricerca: **il meccanismo di calcolo non è uniforme in Italia, ed è cambiato nel tempo**. Fino al 2014 molte regioni applicavano l'aliquota dello scaglione di appartenenza sull'*intero* reddito ("flat"); dal 2015 il D.Lgs. 68/2011 art. 6 c.4 impone aliquote "differenziate e crescenti" allineate agli scaglioni IRPEF — di fatto un obbligo di calcolo **marginale**, documentato dal passaggio storico verificabile sulle pagine ufficiali di Emilia-Romagna e Piemonte.
 
-L'addizionale regionale IRPEF **non usa un unico meccanismo su tutto il territorio**, e soprattutto **il meccanismo è cambiato nel tempo**. Fino al 2014 diverse regioni applicavano un'aliquota "flat": individuato lo scaglione di appartenenza, la sua aliquota si applicava all'**intero** reddito imponibile. Dal 2015, il **D.Lgs. 68/2011 art. 6 c.4** impone alle regioni aliquote "differenziate e crescenti" allineate agli scaglioni IRPEF nazionali "a salvaguardia dei criteri di progressività" — un vincolo che ha reso illegittimo il vecchio flat (che produce salti regressivi alle soglie) e ha spinto le regioni al calcolo **marginale**, identico all'IRPEF nazionale. Prova diretta: pagine ufficiali di Emilia-Romagna e Piemonte documentano il passaggio dal flat (pre-2015) al marginale (oggi).
+Nel 2026 quasi tutte le regioni calcolano quindi in modo marginale. Eccezioni verificate e modellate:
 
-Nel 2026, quindi, quasi tutte le regioni usano il **marginale**. Restano due sole eccezioni verificate, entrambe con una clausola di favore che deroga al marginale per i redditi più bassi: **Lazio** e **Umbria** (flat sotto una soglia, poi marginale). Valle d'Aosta e Provincia di Trento hanno un'esenzione totale sotto soglia, non una deroga di meccanismo.
+- **Lazio** e **Umbria** — clausola di favore: aliquota flat sull'intero imponibile sotto una soglia (28.000 €), calcolo marginale sopra, con detrazione di raccordo
+- **Valle d'Aosta** e **Provincia di Trento** — esenzione totale sotto soglia (15.000 € / 30.000 €)
+- **Provincia di Bolzano** — marginale con detrazione fissa (430,50 €)
 
-| Regione / Provincia | Meccanismo | Aliquota (2026) |
-|---|---|---|
-| **Lombardia** (default) | marginale | 1,23% – 1,73% |
-| Lazio | flat sotto 28.000€, poi marginale | 1,73% / 3,33% |
-| Campania | marginale | 1,73% – 3,33% |
-| Veneto | marginale (aliquota unica) | 1,23% |
-| Emilia-Romagna | marginale (era flat fino al 2014) | 1,33% – 3,33% |
-| Piemonte | marginale (era flat fino al 2014) | 1,62% – 3,33% |
-| Marche | marginale | 1,23% – 1,73% |
-| Abruzzo | marginale | 1,67% – 3,33% |
-| Molise | marginale | 2,03% – 3,63% (aliquota più alta d'Italia) |
-| Basilicata | marginale (aliquota unica) | 1,23% |
-| Calabria | marginale (aliquota unica) | 1,73% |
-| Friuli-Venezia Giulia | marginale | 0,70% / 1,23% |
-| Liguria | marginale | 1,23% – 3,23% |
-| Puglia | marginale | 1,33% – 3,33% |
-| Sardegna | marginale (aliquota unica) | 1,23% |
-| Sicilia | marginale (aliquota unica) | 1,23% |
-| Toscana | marginale | 1,42% – 3,33% |
-| Umbria | flat sotto 28.000€, poi marginale, − 150€ tra 28-50k | 1,23% – 3,33% |
-| Valle d'Aosta | esenzione sotto 15.000€, poi flat | 0% / 1,23% |
-| Provincia di Trento | esenzione sotto 30.000€ (deduzione di base), poi marginale | 0% / 1,23% / 1,73% |
-| Provincia di Bolzano | marginale con detrazione fissa (430,50€) | 1,23% / 1,73% |
+Le aliquote di tutte le 21 giurisdizioni sono nel codice (`RULES_2026.addizionaleRegionale`), ciascuna con fonte normativa e meccanismo dichiarato. Livello di confidenza per singola regione, fonti e cronologia della scoperta: [`docs/RICERCA-NORMATIVA.md`](docs/RICERCA-NORMATIVA.md) §9a.
 
-⚠️ **Nota sulla confidenza**: il meccanismo è verificato su fonte primaria esplicita e aggiornata (documento ufficiale regionale o istruzioni AdE) per Lombardia, Marche, Emilia-Romagna, Piemonte, Toscana, Puglia, Molise, Lazio (quest'ultimo anche incrociato con un calcolatore esterno indipendente). Per Campania, Abruzzo, Friuli-Venezia Giulia, Liguria e le due province autonome, il calcolo marginale è la lettura più coerente con il quadro giuridico generale (D.Lgs. 68/2011) ma non è stato verificato con una formula esplicita specifica per quella regione — è dichiarato come tale. Dettagli, fonti e livelli di confidenza per singola regione: `docs/RICERCA-NORMATIVA.md` §9a.
+### Addizionale comunale: 21 capoluoghi + portale MEF
 
-### Comuni coperti
+Ogni comune italiano (~7.900) delibera la propria addizionale in autonomia: censirli tutti è irrealistico. La soluzione: selezione a cascata **regione → comune** con un capoluogo per regione precompilato (aliquota + soglia di esenzione), e l'opzione **"Altro comune"** che libera i campi per l'inserimento manuale mostrando il link diretto al [portale ufficiale del MEF](https://www1.finanze.gov.it/finanze2/dipartimentopolitichefiscali/fiscalitalocale/nuova_addcomirpef/sceltaregione.htm), dove si trova l'aliquota esatta di qualsiasi comune.
 
-Un capoluogo per regione (21 in totale) con addizionale comunale precompilata (aliquota + eventuale soglia di esenzione), selezionabile a cascata dopo aver scelto la regione. Per qualunque altro comune, l'opzione **"Altro comune"** lascia i due campi (aliquota % e soglia €) liberamente editabili e mostra un link diretto al **portale ufficiale del MEF** per cercare l'aliquota esatta di qualsiasi comune italiano (quasi 7.900, impossibile censirli tutti a mano). Quattro capoluoghi (Torino, Genova, Cagliari, Potenza) applicano in realtà scaglioni comunali propri più articolati: per questi si usa l'aliquota di base come approssimazione dichiarata, con invito a personalizzare per un calcolo di precisione. Trento e Bolzano non applicano addizionale comunale (0%). Fonte: Dipartimento delle Finanze MEF e Agenzia delle Entrate (elenco annuale addizionali comunali) — dettagli in `docs/RICERCA-NORMATIVA.md` §9b.
+### Durata del contratto e periodo di lavoro parziale
 
-### UX: sezioni numerate e spiegazione in pagina
+Con 12 mesi lavorati (default), tempo determinato e indeterminato danno lo stesso risultato. La distinzione emerge con periodi più corti: la detrazione lavoro dipendente viene proporzionata ai mesi, ma il suo **minimo garantito** (690 € indeterminato / **1.380 € determinato**, art. 13 TUIR) è un pavimento fisso non proporzionato — con pochi mesi lavorati diventa l'importo effettivo, ed è lì che le due durate producono un netto diverso. È modellato anche il **ragguaglio ad anno** anti-abuso per il bonus cuneo (art. 1 c. 5 L. 207/2024): un mese pagato molto bene non risulta "basso reddito" solo perché il percepito del periodo è piccolo. Dettagli: [`docs/RICERCA-NORMATIVA.md`](docs/RICERCA-NORMATIVA.md) §6-bis.
 
-Il form è organizzato in **3 sezioni numerate** (Retribuzione, Contratto, Località fiscale) invece di un elenco piatto di campi, e sotto i risultati compare una sezione compatta **"Come funziona il calcolo"** (6 passaggi, dalla RAL al netto) direttamente in pagina, senza dover aprire `docs/RICERCA-NORMATIVA.md` per capire la logica. Entrambe le scelte nascono dallo studio di calcolatori di riferimento come stipendionettocalcolatore.it, adattandone la struttura (sezioni tematiche, contesto vicino ai numeri, link alle fonti primarie) allo stile editoriale minimale di Jet HR — senza il contenuto SEO-heavy (guide, articoli, calcolatori correlati) che avrebbe snaturato un tool pensato per stare su una schermata.
+## Verifiche
+
+- **48 test automatici** eseguiti a ogni caricamento della pagina (console del browser, F12 → tabella "Test motore di calcolo RAL→Netto"): casi noti per RAL 20k/30k/35k/50k/60k, coerenza della cascata al centesimo, calcolabilità di tutte le 21 regioni, minimo garantito, ragguaglio ad anno.
+- **Confronto esterno**: l'output è stato incrociato con un calcolatore online indipendente. Le differenze riscontrate sono interamente spiegate da scelte normative dichiarate; il confronto ha inoltre fatto emergere (e correggere) un errore reale nel meccanismo del Lazio — episodio documentato in [`docs/RICERCA-NORMATIVA.md`](docs/RICERCA-NORMATIVA.md) §12-bis, a dimostrazione che la verifica esterna ha avuto valore diagnostico, non solo di conferma.
+- **Esempio verificato a mano**: RAL 30.000 € Milano, riga per riga, in §12.
 
 ## Semplificazioni dichiarate
 
-Il prototipo copre un **caso standard**: dipendente a tempo indeterminato, anno intero, nessun carico di famiglia, nessun altro reddito, anno d'imposta 2026. Nello specifico, **non sono modellati**:
+Il prototipo copre un caso standard: **nessun carico di famiglia, nessun altro reddito**, anno d'imposta 2026. Non sono modellati:
 
-- Il +1% di contributi INPS oltre la prima fascia pensionabile (56.224€) e il massimale contributivo (122.295€) — rilevanti solo per RAL molto alte.
-- Detrazioni per carichi di famiglia (art. 12 TUIR) e oneri detraibili (art. 15 TUIR).
-- TFR, premi di produttività detassati, imposte sostitutive, regimi impatriati, bonus mamme.
-- Le aliquote contributive per contratto pubblico (8,80%) e apprendistato (5,84%) sono valori di riferimento comparativo da calcolatori esistenti, non verificati su fonte primaria con lo stesso rigore del 9,19% privato (fonte INPS/L. 335/1995).
-- Per Campania, Abruzzo, Friuli-Venezia Giulia, Liguria e le due province autonome, il meccanismo marginale dell'addizionale regionale è dedotto dal quadro giuridico generale (D.Lgs. 68/2011), non verificato con una formula esplicita specifica per quella regione (vedi sopra).
-- Per i 4 comuni con scaglioni comunali propri (Torino, Genova, Cagliari, Potenza) si usa l'aliquota di base come approssimazione, non lo scaglione completo (soglie non reperite con precisione).
+- detrazioni per familiari a carico (art. 12 TUIR) e oneri detraibili (art. 15 TUIR);
+- il +1% di contributi oltre la prima fascia pensionabile (56.224 €) e il massimale contributivo — rilevanti solo per RAL alte;
+- TFR, premi detassati, imposte sostitutive, regimi impatriati, bonus mamme;
+- per 4 capoluoghi con scaglioni comunali propri (Torino, Genova, Cagliari, Potenza) si usa l'aliquota di base come approssimazione dichiarata;
+- per alcune regioni il meccanismo marginale è dedotto dal quadro giuridico generale e non verificato su formula esplicita regionale (elenco preciso in §9a).
 
-Tutte le assunzioni sono dichiarate anche in pagina (box "assunzioni" nell'hero + disclaimer sopra il footer). Elenco completo: [`docs/RICERCA-NORMATIVA.md`](docs/RICERCA-NORMATIVA.md) §11 e §13.
+Tutte le assunzioni sono dichiarate anche in pagina (tag nell'hero + disclaimer). Elenco completo: [`docs/RICERCA-NORMATIVA.md`](docs/RICERCA-NORMATIVA.md) §13.
+
+## Aggiornamenti futuri — verso un prodotto completo, senza perdere la semplicità
+
+Il confronto con i calcolatori più completi sul mercato (es. stipendionettocalcolatore.it) mostra molte funzionalità che questo prototipo non ha. Non tutte però meritano di entrarci: Jet HR vende semplicità radicale — pochi input, risposta immediata, niente gergo — e ogni campo in più ha un costo di attenzione che va giustificato. Il criterio guida per ogni evoluzione futura è uno solo:
+
+> **Un'aggiunta entra solo se sposta il netto in modo significativo per l'utente tipo (dipendente o founder di PMI che valuta un'offerta), e solo nella forma più piccola che produce quel valore.** Se un'informazione si può *mostrare* senza chiederla, si mostra e basta; se una nicchia normativa riguarda pochi, si rimanda al consulente invece di aggiungere un campo.
+
+### Priorità alta — molto valore, quasi zero complessità aggiunta
+
+1. **Calcolo inverso netto → lordo.** "Voglio 2.000 € netti al mese: che RAL devo chiedere?" è la vera domanda di chi negozia un'offerta. Costo UI: un solo segmented "RAL → Netto / Netto → RAL" in testa al form; il motore esistente si riusa per iterazione, senza nuove regole fiscali.
+2. **Netto della tredicesima mostrato separatamente.** Le mensilità aggiuntive prendono quasi piena IRPEF (le detrazioni si spalmano su quelle ordinarie): 50–200 € in meno a parità di lordo. È il caso perfetto del criterio sopra: **zero input in più**, solo una riga in più nei risultati — informazione mostrata, non chiesta.
+3. **Familiari a carico, in versione essenziale.** È la semplificazione attuale più costosa in termini di realismo (centinaia di euro di differenza). La forma Jet HR: *due* soli campi (coniuge a carico sì/no, numero figli 21+ a carico) — non i sei campi della concorrenza (quota di ripartizione, ascendenti conviventi, bonus dedicati), che coprono casi via via più rari a costo di un form intimidatorio.
+4. **"Parametri aggiornati al [data]" in pagina.** Elemento di fiducia a costo zero, coerente con le fonti già citate riga per riga nella tabella.
+
+### Priorità media — utili, ancora compatibili con lo stile
+
+5. **Fringe benefit e buoni pasto esenti** — un solo campo "€/anno esenti" che si somma al netto: rilevante per le PMI, banale da modellare.
+6. **Tabella rapida RAL → netto** — 5-6 fasce comuni (25k/30k/40k/50k/70k) cliccabili che precompilano il form: entry point immediato per chi non ha ancora un numero preciso in mente.
+7. **Barra di composizione della retribuzione** — una sola barra orizzontale (netto / contributi / imposte) sopra la tabella: visiva ma sobria, realizzabile nei token del design system senza librerie.
+
+### Deliberatamente esclusi — romperebbero la semplicità
+
+- **Override manuali tecnici** (aliquota INPS libera, azienda sopra/sotto 15 dipendenti, forzatura del bonus 100 €): differenze marginali (~100 €/anno) al prezzo di campi che l'utente tipo non sa compilare. Il bonus resta automatico e spiegato in tabella.
+- **Nicchie normative** (bonus mamme, regime impatriati, ascendenti conviventi): triplicano la superficie di manutenzione per pochi utenti; meglio un disclaimer che rimanda al consulente.
+- **Confronto anno su anno (2025 vs 2026)**: invecchia male ed è già raccontato dalla riga IRPEF con le aliquote correnti.
+- **Hub di contenuti SEO** (FAQ estese, guide, calcolatori correlati, blog): è la strategia di una media company che vive di traffico; per Jet HR il calcolatore è una dimostrazione di competenza del prodotto, non una property editoriale. Il tool resta una pagina sola.
+
+### Manutenzione ricorrente (indipendente dalle funzionalità)
+
+- **Aggiornamento annuale dei parametri** (`RULES_2026` → `RULES_2027`): scaglioni IRPEF, aliquote regionali/comunali, soglie del cuneo. La struttura rules-as-data è pensata per questo: si aggiorna il blocco dati, la logica non si tocca, i test in console segnalano subito se un caso noto si rompe.
+- **Verifica periodica delle regioni a confidenza media** (elenco in §9a della ricerca) man mano che le regioni pubblicano tabelle ufficiali con formule esplicite.
+- **Completamento dei 4 comuni a scaglioni propri** (Torino, Genova, Cagliari, Potenza) quando le soglie esatte saranno reperite su delibera.
 
 ## Design
 
-Interfaccia fedele al design system Jet HR: palette sabbia/ink a due sfondi, accento lime riservato ai valori positivi, tipografia Plus Jakarta Sans con tracking negativo sui titoli, componenti (input, segmented, tabella, sezione scura, footer) ripresi 1:1 dai token in `jet-hr-design-system.md`.
-
-## Test
-
-Il motore di calcolo esegue automaticamente, a ogni caricamento della pagina, una batteria di 48 casi noti (RAL 20k/30k/35k/50k/60k, coerenza della cascata, calcolabilità di tutte le regioni, minimo garantito per periodi lavorati brevi, ragguaglio ad anno) confrontati con i valori verificati in `docs/RICERCA-NORMATIVA.md` §12. Apri la console del browser (F12) per vedere l'esito — la tabella si chiama **"Test motore di calcolo RAL→Netto"**.
-
-Il caso di riferimento principale è **RAL 30.000€, Milano, 13 mensilità**: netto annuo atteso ≈ 23.425,52€, netto mensile ≈ 1.801,96€.
+Fedele al design system Jet HR (`jet-hr-design-system.md` nella cartella madre): due soli sfondi (sabbia `#F1F3EE` e ink `#16180F`), accento lime riservato ai valori positivi, tipografia Plus Jakarta Sans con tracking negativo sui titoli, numeri `tabular-nums`, logo ufficiale fornito dal brand (favicon, nav, footer). Responsive mobile-first, label associate, focus visibile, contrasto AA, risultati annunciati con `aria-live`.
 
 ## Sviluppo locale
 
-Nessun build. Apri `index.html` in un browser, oppure servilo con un server statico qualsiasi:
+Nessun build: apri `index.html` nel browser, oppure servilo con un server statico:
 
 ```bash
-python3 -m http.server 8000
-# poi apri http://localhost:8000
+python3 -m http.server 8000   # → http://localhost:8000
 ```
 
 ## Pubblicazione su GitHub Pages
 
-Il repository locale è già inizializzato con un primo commit e il remote configurato. Per pubblicarlo:
+Il repository locale è già inizializzato, con i commit e il remote configurati. Per pubblicare:
 
-1. Crea su github.com un repository vuoto **pubblico** chiamato `ral-netto-calculator` sotto l'account `gerald00-inv` (senza README/licenza/gitignore iniziali, per non entrare in conflitto con quelli già presenti qui).
-2. Da questa cartella:
-   ```bash
-   git branch -M main
-   git push -u origin main
-   ```
-3. Su GitHub: **Settings → Pages → Build and deployment → Source: "Deploy from a branch"**, branch `main`, cartella `/ (root)` → **Save**.
-4. Dopo qualche minuto il sito sarà live su **https://gerald00-inv.github.io/ral-netto-calculator/**.
+1. Crea su github.com un repository **pubblico** vuoto chiamato `ral-netto-calculator` sotto l'account `gerald00-inv` (senza README/licenza iniziali).
+2. Da questa cartella: `git branch -M main && git push -u origin main`
+3. Su GitHub: **Settings → Pages → Source: "Deploy from a branch"**, branch `main`, cartella `/ (root)` → **Save**.
+4. Dopo qualche minuto il sito è live su `https://gerald00-inv.github.io/ral-netto-calculator/`.
 
-In alternativa, se hai GitHub CLI autenticato (`gh auth login`), un unico comando crea il repo, fa il push e lo rende pubblico:
-```bash
-gh repo create gerald00-inv/ral-netto-calculator --public --source=. --remote=origin --push
-```
-(l'attivazione di Pages resta comunque da fare manualmente al punto 3, oppure con `gh api` se preferisci automatizzarla).
+In alternativa, con GitHub CLI autenticato: `gh repo create gerald00-inv/ral-netto-calculator --public --source=. --remote=origin --push` (Pages resta da attivare come al punto 3).
 
 ## Struttura del repository
 
 ```
 ral-netto-calculator/
-├── index.html                    # l'intero prototipo: HTML + CSS + JS
+├── index.html                  # l'intero prototipo: dati, motore, UI, test
 ├── docs/
-│   └── RICERCA-NORMATIVA.md      # fonti normative, formule, esempio verificato
-└── README.md
+│   └── RICERCA-NORMATIVA.md    # fonti normative, formule, esempi verificati
+├── README.md
+├── LICENSE
+└── .gitignore
 ```
 
-## Limiti dichiarati
+## Limiti
 
-Questo è un prototipo dimostrativo, non un prodotto Jet HR ufficiale né un sostituto di consulenza fiscale o del cedolino reale. Non salva né trasmette alcun dato: tutto il calcolo avviene nel browser dell'utente.
+Prototipo dimostrativo: non è un prodotto Jet HR ufficiale, non sostituisce il cedolino né una consulenza fiscale. Nessun dato viene salvato o trasmesso: tutto il calcolo avviene nel browser.

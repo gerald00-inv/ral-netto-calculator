@@ -4,7 +4,7 @@ Prototipo web che converte la RAL (Retribuzione Annua Lorda) in stipendio netto,
 
 | | |
 |---|---|
-| **Sito live** | https://gerald00-inv.github.io/ral-netto-calculator/ *(attivo dopo il primo push + abilitazione GitHub Pages, vedi [Pubblicazione](#pubblicazione-su-github-pages))* |
+| **Sito live** | https://gerald00-inv.github.io/ral-netto-calculator/ |
 | **Repository** | https://github.com/gerald00-inv/ral-netto-calculator |
 | **Anno d'imposta** | 2026 (L. 199/2025 — Legge di Bilancio 2026) |
 | **Stack** | Un solo `index.html`: HTML + CSS + JavaScript vanilla, zero build, zero dipendenze runtime (solo Google Fonts) |
@@ -137,17 +137,6 @@ Nessun build: apri `index.html` nel browser, oppure servilo con un server static
 ```bash
 python3 -m http.server 8000   # → http://localhost:8000
 ```
-
-## Pubblicazione su GitHub Pages
-
-Il repository locale è già inizializzato, con i commit e il remote configurati. Per pubblicare:
-
-1. Crea su github.com un repository **pubblico** vuoto chiamato `ral-netto-calculator` sotto l'account `gerald00-inv` (senza README/licenza iniziali).
-2. Da questa cartella: `git branch -M main && git push -u origin main`
-3. Su GitHub: **Settings → Pages → Source: "Deploy from a branch"**, branch `main`, cartella `/ (root)` → **Save**.
-4. Dopo qualche minuto il sito è live su `https://gerald00-inv.github.io/ral-netto-calculator/`.
-
-In alternativa, con GitHub CLI autenticato: `gh repo create gerald00-inv/ral-netto-calculator --public --source=. --remote=origin --push` (Pages resta da attivare come al punto 3).
 
 ## Struttura del repository
 
